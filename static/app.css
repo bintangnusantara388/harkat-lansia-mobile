@@ -1608,6 +1608,26 @@ h1 em {
   background: var(--mint-soft);
 }
 
+.roleAdminCard {
+  text-decoration: none;
+  color: inherit;
+  border-color: #b7d9cb;
+  background: linear-gradient(120deg, #eff9f4, #f8fbf9);
+  align-items: center;
+}
+
+.roleAdminCard:hover {
+  border-color: var(--teal);
+  background: var(--mint);
+}
+
+.roleArrow {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--teal);
+  flex-shrink: 0;
+}
+
 .roleOptionIcon {
   width: 44px;
   height: 44px;

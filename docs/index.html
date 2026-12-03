@@ -283,7 +283,6 @@
 
     <footer class="footerNote">
       <strong>Catatan Prototipe (MVP):</strong> Aplikasi ini adalah simulasi antarmuka dan alur layanan. Belum terhubung dengan pembayaran nyata, WhatsApp otomatis, layanan medis klinis, maupun pusat tanggap darurat.
-      <span id="adminFooterWrap"> • <a href="/admin" style="color:var(--teal);font-weight:700;text-decoration:none">Masuk Panel Admin →</a></span>
     </footer>
   </main>
 
@@ -426,6 +425,14 @@
             <small>Proses pesanan masuk dan ubah status layanan (Diproses → Dalam perjalanan → Selesai).</small>
           </div>
         </button>
+        <a id="adminRoleOption" class="roleOption roleAdminCard" href="/admin">
+          <span class="roleOptionIcon">🔐</span>
+          <div style="flex:1">
+            <b>Admin (Panel Administrasi)</b>
+            <small>Buka dashboard admin untuk kelola pesanan, katalog layanan, ekspor CSV, dan log aktivitas.</small>
+          </div>
+          <span class="roleArrow" aria-hidden="true">→</span>
+        </a>
       </div>
     </div>
   </div>
