@@ -14,9 +14,9 @@
     Lansia: {
       icon: "👵",
       eyebrow: "MODE LANSIA • INTERFACE SEDERHANA",
-      title: "Hari yang tenang,<br><em>tombol besar &amp; mudah.</em>",
-      subtitle: "Gunakan 4 tombol utama di bawah untuk menghubungi anak, memanggil caregiver, konsultasi dokter, atau bantuan darurat.",
-      tip: "Mode Lansia aktif: Panel 4 tombol besar ditampilkan di atas & tombol A+ siap memperbesar teks.",
+      title: "Hari yang tenang,<br><em>6 tombol besar &amp; mudah.</em>",
+      subtitle: "Gunakan 6 tombol utama untuk menghubungi anak, memanggil caregiver, dokter, belanja & obat, aktivitas harian, atau bantuan darurat.",
+      tip: "Mode Lansia aktif: Panel 6 tombol besar ditampilkan di atas & tombol A+ siap memperbesar teks.",
     },
     Keluarga: {
       icon: "👨‍👩‍👧",

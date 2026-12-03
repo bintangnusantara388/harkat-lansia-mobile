@@ -77,7 +77,7 @@
     <!-- Lansia Mode Big-Button Interface (appears cleanly only when role = Lansia) -->
     <section class="lansiaDock" id="lansiaDock" hidden>
       <div class="sectionBannerHead">
-        <span>MODE LANSIA — TOMBOL BESAR MUDAH DIGUNAKAN</span>
+        <span>MODE LANSIA — 6 TOMBOL BESAR MUDAH DIGUNAKAN</span>
       </div>
       <div class="lansiaBigGrid">
         <button type="button" class="bigBtn green" onclick="Harkat.triggerLansiaAction('anak')">
@@ -88,6 +88,12 @@
         </button>
         <button type="button" class="bigBtn blue" onclick="Harkat.selectPillar('Health')">
           <span>🩺</span><b>DOKTER</b>
+        </button>
+        <button type="button" class="bigBtn orange" onclick="Harkat.setFilter('Belanja');Harkat.openWorkspace('catalog')">
+          <span>🛒</span><b>BELANJA &amp; OBAT</b>
+        </button>
+        <button type="button" class="bigBtn purple" onclick="Harkat.openWorkspace('daily')">
+          <span>📋</span><b>AKTIVITAS HARIAN</b>
         </button>
         <button type="button" class="bigBtn red" onclick="Harkat.openSheet('emergencyModal')">
           <span>🆘</span><b>EMERGENCY</b>
@@ -292,11 +298,13 @@
       <div class="users4Grid">
         <div class="userRoleCard" data-user-card="Lansia" onclick="Harkat.applyRole('Lansia')">
           <div class="userRoleTop"><span class="num">1</span><b>LANSIA</b></div>
-          <p>Interface sederhana, tombol besar, mudah digunakan.</p>
+          <p>Interface sederhana, 6 tombol besar, mudah digunakan.</p>
           <div class="lansiaMiniTiles">
-            <button type="button" class="tGreen" onclick="event.stopPropagation();Harkat.triggerLansiaAction('anak')">📞 Telepon Anak</button>
+            <button type="button" class="tGreen" onclick="event.stopPropagation();Harkat.triggerLansiaAction('anak')">📞 Anak</button>
             <button type="button" class="tTeal" onclick="event.stopPropagation();Harkat.setFilter('Jasa');Harkat.openWorkspace('catalog')">🧑‍⚕️ Caregiver</button>
             <button type="button" class="tBlue" onclick="event.stopPropagation();Harkat.selectPillar('Health')">🩺 Dokter</button>
+            <button type="button" class="tOrange" onclick="event.stopPropagation();Harkat.setFilter('Belanja');Harkat.openWorkspace('catalog')">🛒 Belanja</button>
+            <button type="button" class="tPurple" onclick="event.stopPropagation();Harkat.openWorkspace('daily')">📋 Aktivitas</button>
             <button type="button" class="tRed" onclick="event.stopPropagation();Harkat.openSheet('emergencyModal')">🆘 Emergency</button>
           </div>
         </div>
@@ -576,7 +584,7 @@
       <div class="roleGrid">
         <button type="button" class="roleOption" data-role="Lansia" onclick="Harkat.applyRole('Lansia');Harkat.closeSheet('roleModal')">
           <span class="roleOptionIcon">👵</span>
-          <div><b>1. Lansia</b><small>Interface sederhana dengan 4 tombol besar (Telepon Anak, Caregiver, Dokter, SOS).</small></div>
+          <div><b>1. Lansia</b><small>Interface sederhana dengan 6 tombol besar (Anak, Caregiver, Dokter, Belanja, Aktivitas, SOS).</small></div>
         </button>
         <button type="button" class="roleOption" data-role="Keluarga" onclick="Harkat.applyRole('Keluarga');Harkat.closeSheet('roleModal')">
           <span class="roleOptionIcon">👨‍👩‍👧</span>

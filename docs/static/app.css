@@ -177,21 +177,24 @@ main { max-width: 1240px; margin: 0 auto; padding: 14px 16px 0; display: grid; g
   padding: 14px;
   box-shadow: var(--shadow-md);
 }
-.lansiaBigGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.lansiaBigGrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
 .bigBtn {
   border: 0;
   border-radius: 14px;
-  padding: 16px 10px;
+  padding: 15px 8px;
   color: #fff;
   display: grid;
   justify-items: center;
+  text-align: center;
   gap: 5px;
 }
-.bigBtn span { font-size: 1.8rem; }
-.bigBtn b { font-size: 0.9rem; }
+.bigBtn span { font-size: 1.75rem; }
+.bigBtn b { font-size: 0.84rem; line-height: 1.2; }
 .bigBtn.green { background: #1e8e5a; }
 .bigBtn.teal { background: #0f766e; }
 .bigBtn.blue { background: #2563eb; }
+.bigBtn.orange { background: #d97706; }
+.bigBtn.purple { background: #6d28d9; }
 .bigBtn.red { background: #c93838; }
 
 /* Navy Poster Banner Header */
@@ -447,6 +450,8 @@ main { max-width: 1240px; margin: 0 auto; padding: 14px 16px 0; display: grid; g
 .lansiaMiniTiles .tGreen { background: #1e8e5a; }
 .lansiaMiniTiles .tTeal { background: #0f766e; }
 .lansiaMiniTiles .tBlue { background: #2563eb; }
+.lansiaMiniTiles .tOrange { background: #d97706; }
+.lansiaMiniTiles .tPurple { background: #6d28d9; }
 .lansiaMiniTiles .tRed { background: #c93838; }
 
 .miniPhoneTable { background: #fff; border: 3px solid #1e2d3b; border-radius: 12px; overflow: hidden; display: grid; margin-top: auto; }
@@ -689,6 +694,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 14px 16px 0; display: grid; g
 @media (max-width: 1120px) {
   .posterCoreGrid { grid-template-columns: 1fr; }
   .pillarList { grid-template-columns: repeat(2, 1fr); }
+  .lansiaBigGrid { grid-template-columns: repeat(3, 1fr); }
   .catalog { grid-template-columns: repeat(3, 1fr); }
   .strategyGrid { grid-template-columns: repeat(2, 1fr); }
   .impactRow { grid-template-columns: 1fr; text-align: center; }
