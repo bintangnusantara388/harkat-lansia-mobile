@@ -1,3 +1,4 @@
+import json
 import os
 import shutil
 import app as harkat_app
@@ -14,9 +15,25 @@ def build():
     os.makedirs(DOCS_DIR, exist_ok=True)
     shutil.copytree(STATIC_SRC, STATIC_DST)
 
+    # Copy service worker to docs root so its scope covers the entire GitHub Pages subpath
+    sw_src = os.path.join(STATIC_SRC, "sw.js")
+    if os.path.exists(sw_src):
+        shutil.copyfile(sw_src, os.path.join(DOCS_DIR, "sw.js"))
+
+    # Make manifest paths relative for subpath hosting on GitHub Pages
+    manifest_path = os.path.join(STATIC_DST, "manifest.json")
+    if os.path.exists(manifest_path):
+        with open(manifest_path, "r", encoding="utf-8") as f:
+            manifest = json.load(f)
+        manifest["start_url"] = "../"
+        for icon in manifest.get("icons", []):
+            if str(icon.get("src", "")).startswith("/static/"):
+                icon["src"] = icon["src"].replace("/static/", "./")
+        with open(manifest_path, "w", encoding="utf-8") as f:
+            json.dump(manifest, f, ensure_ascii=False, indent=2)
+
     with harkat_app.app.test_client() as client:
         resp = client.get("/")
-        resp.raise_for_status if hasattr(resp, "raise_for_status") else None
         assert resp.status_code == 200, f"Unexpected status {resp.status_code}"
         html = resp.get_data(as_text=True)
 
@@ -27,6 +44,8 @@ def build():
         "window.HARKAT_CATALOG =",
         "window.HARKAT_STATIC_MODE = true;\n    window.HARKAT_CATALOG =",
     )
+
+    assert 'href="/static/' not in html and 'src="/static/' not in html
 
     with open(os.path.join(DOCS_DIR, "index.html"), "w", encoding="utf-8") as f:
         f.write(html)

@@ -47,6 +47,7 @@
     area: "harkat_area_v2",
     largeText: "harkat_large_text_v2",
     sosContact: "harkat_sos_contact_v2",
+    buyerProfile: "harkat_buyer_v2",
     staticOrders: "harkat_static_orders_v2",
     staticChecks: "harkat_static_checks_v2",
   };
@@ -262,9 +263,16 @@
       }
       if (filterPillar && item.pillar !== filterPillar) return false;
       if (!q) return true;
-      const hay = `${item.name} ${item.desc} ${item.pillar} ${item.group} ${item.badge || ""}`.toLowerCase();
+      const hay = `${item.name} ${item.desc} ${item.pillar} ${item.group} ${item.badge || ""} ${(item.highlights || []).join(" ")}`.toLowerCase();
       return hay.includes(q);
     });
+
+    const sortMode = document.getElementById("sortSelect")?.value || "default";
+    if (sortMode === "cheapest") {
+      filtered.sort((a, b) => a.price - b.price || a.id - b.id);
+    } else if (sortMode === "free") {
+      filtered.sort((a, b) => (a.price === 0 ? -1 : 1) - (b.price === 0 ? -1 : 1) || a.price - b.price);
+    }
 
     document.getElementById("resultCount").textContent = `${filtered.length} layanan tersedia`;
 
@@ -294,7 +302,7 @@
 
         return `
           <article class="item ${qtyVal > 0 ? "inCart" : ""}">
-            <div class="itemTop">
+            <button type="button" class="itemTopBtn" onclick="Harkat.openDetail(${p.id})" aria-label="Lihat detail ${esc(p.name)}">
               <div class="itemIcon" aria-hidden="true">${esc(p.icon)}</div>
               <div class="itemInfo">
                 <div class="itemMeta">
@@ -303,8 +311,9 @@
                 </div>
                 <b>${esc(p.name)}</b>
                 <p>${esc(p.desc)}</p>
+                ${p.eta ? `<span class="itemEta">⏱ ${esc(p.eta)}</span>` : ""}
               </div>
-            </div>
+            </button>
             <div class="itemFoot">
               <div class="priceWrap">
                 <strong>${p.price ? money(p.price) : "Gratis"}</strong>
@@ -498,7 +507,12 @@
       saveCart();
       updateCartUI();
       renderCatalog();
+      localStorage.setItem(
+        STORAGE_KEYS.buyerProfile,
+        JSON.stringify({ name: payload.name, phone: payload.phone, address: payload.address })
+      );
       document.getElementById("checkout").reset();
+      prefillBuyerProfile();
       closeSheet("cartModal");
       notify(`Pesanan dibuat: ${data.code}`);
       await openOrders();
@@ -562,7 +576,7 @@
         const step = canManage ? nextStatusFor(o.status) : null;
         const canCancel = o.status === "Pesanan diterima";
 
-        let actionsHtml = "";
+        let actionsHtml = `<button type="button" class="miniBtn" onclick="Harkat.reorder('${esc(o.code)}')">↻ Pesan Lagi</button>`;
         if (step) {
           actionsHtml += `<button type="button" class="miniBtn" onclick="Harkat.updateOrderStatus('${esc(o.code)}', '${esc(step.next)}')">${esc(step.label)}</button>`;
         }
@@ -848,6 +862,143 @@
     }
   });
 
+  function prefillBuyerProfile() {
+    const saved = loadJSON(STORAGE_KEYS.buyerProfile, null);
+    if (!saved) return;
+    const b = document.getElementById("buyer");
+    const p = document.getElementById("phone");
+    const a = document.getElementById("address");
+    if (b && !b.value) b.value = saved.name || "";
+    if (p && !p.value) p.value = saved.phone || "";
+    if (a && !a.value) a.value = saved.address || "";
+  }
+
+  function openDetail(id) {
+    const p = CATALOG.find((x) => x.id === id);
+    if (!p) return;
+    const entry = cart.find((x) => x.id === id);
+    const qtyVal = entry ? entry.qty : 0;
+    const highlights = (p.highlights || [])
+      .map((h) => `<li>✓ ${esc(h)}</li>`)
+      .join("");
+    const actionHtml = qtyVal > 0
+      ? `<div class="stepper">
+           <button type="button" onclick="Harkat.changeQty(${p.id}, -1);Harkat.openDetail(${p.id})" aria-label="Kurangi">−</button>
+           <span>${qtyVal}</span>
+           <button type="button" onclick="Harkat.changeQty(${p.id}, 1);Harkat.openDetail(${p.id})" aria-label="Tambah">+</button>
+         </div>`
+      : `<button type="button" class="addBtn" onclick="Harkat.addToCart(${p.id});Harkat.openDetail(${p.id})">+ Tambah ke Keranjang</button>`;
+
+    document.getElementById("detailModalTitle").textContent = p.name;
+    document.getElementById("detailContent").innerHTML = `
+      <div class="detailHero">
+        <div class="detailIcon" aria-hidden="true">${esc(p.icon)}</div>
+        <div>
+          <div class="itemMeta">
+            <span class="itemTag">${esc(p.group)} • Pilar ${esc(p.pillar)}</span>
+            ${p.badge ? `<span class="itemBadge ${p.price === 0 ? "free" : ""}">${esc(p.badge)}</span>` : ""}
+          </div>
+          ${p.eta ? `<span class="itemEta">⏱ ${esc(p.eta)}</span>` : ""}
+        </div>
+      </div>
+      <p class="muted">${esc(p.desc)}</p>
+      ${highlights ? `<ul class="detailHighlights">${highlights}</ul>` : ""}
+      <div class="detailFoot">
+        <div class="priceWrap">
+          <strong>${p.price ? money(p.price) : "Gratis"}</strong>
+          <small>/ ${esc(p.unit)}</small>
+        </div>
+        ${actionHtml}
+      </div>`;
+    openSheet("detailModal");
+  }
+
+  function reorder(code) {
+    const order = ordersCache.find((o) => o.code === code);
+    if (!order || !Array.isArray(order.items)) return;
+    let added = 0;
+    order.items.forEach((line) => {
+      const product = CATALOG.find((p) => p.id === line.id || p.name === line.name);
+      if (!product) return;
+      const found = cart.find((c) => c.id === product.id);
+      if (found) {
+        found.qty = Math.min(50, found.qty + (line.qty || 1));
+      } else {
+        cart.push({ id: product.id, qty: Math.min(50, line.qty || 1) });
+      }
+      added++;
+    });
+    if (!added) {
+      notify("Item dari pesanan ini tidak tersedia di katalog.");
+      return;
+    }
+    saveCart();
+    updateCartUI();
+    renderCatalog();
+    closeSheet("ordersModal");
+    openSheet("cartModal");
+    notify(`Item dari ${code} ditambahkan ke keranjang`);
+  }
+
+  async function quickAddCheck(task, slot) {
+    const exists = checklistItems.some(
+      (x) => x.task.toLowerCase() === task.toLowerCase()
+    );
+    if (exists) {
+      notify("Aktivitas tersebut sudah ada di daftar hari ini");
+      return;
+    }
+    document.getElementById("newTaskInput").value = task;
+    document.getElementById("newTaskSlot").value = slot || "Pagi";
+    await addCheck({ preventDefault() {} });
+  }
+
+  async function copyEmergencyInfo() {
+    const contact = loadJSON(STORAGE_KEYS.sosContact, {
+      name: "Anak / Keluarga Utama (Demo)",
+      phone: "0812-0000-0000",
+    });
+    const buyer = loadJSON(STORAGE_KEYS.buyerProfile, {});
+    const lines = [
+      "INFO DARURAT KELUARGA (HARKAT LANSIA)",
+      `Kontak Keluarga: ${contact.name} (${contact.phone})`,
+      `Wilayah: ${area}`,
+      buyer.address ? `Alamat: ${buyer.address}` : "Alamat: (belum tersimpan)",
+      "Nomor Darurat Nasional: 112 | Ambulans: 119",
+    ].join("\n");
+    try {
+      await navigator.clipboard.writeText(lines);
+      notify("Ringkasan info darurat berhasil disalin");
+    } catch {
+      notify("Browser tidak mengizinkan salin otomatis");
+    }
+  }
+
+  function setupScrollSpy() {
+    const sections = [
+      { id: "daily", nav: "daily" },
+      { id: "catalog", nav: "catalog" },
+    ];
+    let ticking = false;
+    window.addEventListener("scroll", () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const y = window.scrollY + 180;
+        let current = "home";
+        for (const s of sections) {
+          const el = document.getElementById(s.id);
+          if (el && el.offsetTop <= y) {
+            current = s.nav;
+            break;
+          }
+        }
+        setActiveNav(current);
+        ticking = false;
+      });
+    }, { passive: true });
+  }
+
   /* Public API */
   window.Harkat = {
     jump,
@@ -858,16 +1009,20 @@
     clearPillarFilter,
     renderCatalog,
     resetCatalogFilters,
+    openDetail,
     addToCart,
     changeQty,
     clearCart,
     submitOrder,
     openOrders,
+    reorder,
     updateOrderStatus,
     toggleCheck,
     addCheck,
+    quickAddCheck,
     deleteCheck,
     saveSosContact,
+    copyEmergencyInfo,
     openSheet,
     closeSheet,
     outside,
@@ -885,9 +1040,16 @@
   applyLargeText(localStorage.getItem(STORAGE_KEYS.largeText) === "1");
   applyRole(role, true);
   applyArea(area);
+  prefillBuyerProfile();
   updateCartUI();
   renderCatalog();
   loadChecks();
   refreshOrderCount();
   loadSosContact();
+  setupScrollSpy();
+
+  if ("serviceWorker" in navigator) {
+    const swPath = STATIC_MODE ? "./sw.js" : "/static/sw.js";
+    navigator.serviceWorker.register(swPath).catch(() => {});
+  }
 })();

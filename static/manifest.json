@@ -1,0 +1,18 @@
+{
+  "name": "HARKAT LANSIA 2.0",
+  "short_name": "Harkat Lansia",
+  "description": "Orang Tua Terawat, Keluarga Tenang — Ekosistem layanan, belanja, pendampingan, dan rutinitas harian ramah lansia.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f9fbfa",
+  "theme_color": "#075b59",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/static/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

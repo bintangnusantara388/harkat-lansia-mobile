@@ -25,6 +25,8 @@ CATALOG = [
         "unit": "paket",
         "icon": "🧺",
         "badge": "Populer",
+        "eta": "Antar hari yang sama",
+        "highlights": ["Beras rendah glikemik 2 kg", "Oatmeal & minyak rendah jenuh", "Dikemas rapi dan mudah dibuka"],
         "desc": "Beras rendah glikemik, oatmeal, minyak sehat, dan kebutuhan pokok pilihan untuk keluarga.",
     },
     {
@@ -36,6 +38,8 @@ CATALOG = [
         "unit": "porsi",
         "icon": "🥣",
         "badge": "Rendah Garam",
+        "eta": "Siap antar 45–60 menit",
+        "highlights": ["Tekstur lembut & mudah dikunyah", "Rendah natrium & tanpa MSG berlebih", "Porsi seimbang protein dan sayur"],
         "desc": "Pilihan makanan harian bertekstur lembut, bergizi seimbang, dan praktis.",
     },
     {
@@ -47,6 +51,8 @@ CATALOG = [
         "unit": "pak",
         "icon": "🩲",
         "badge": "Harian",
+        "eta": "Antar hari yang sama",
+        "highlights": ["Bahan lembut & sirkulasi udara baik", "Daya serap tinggi untuk malam hari", "Tersedia ukuran M, L, dan XL (tulis di catatan)"],
         "desc": "Daya serap tinggi dan lembut di kulit untuk kebutuhan perawatan sehari-hari.",
     },
     {
@@ -58,6 +64,8 @@ CATALOG = [
         "unit": "buah",
         "icon": "🦯",
         "badge": "Anti Selip",
+        "eta": "Antar 1–2 hari kerja",
+        "highlights": ["Tinggi dapat disesuaikan", "Pegangan empuk tidak licin", "Ujung karet stabil untuk lantai rumah"],
         "desc": "Alat bantu mobilitas ringan dengan pegangan nyaman dan ujung karet stabil.",
     },
     {
@@ -69,6 +77,8 @@ CATALOG = [
         "unit": "jam",
         "icon": "🤝",
         "badge": "Favorit",
+        "eta": "Penjadwalan fleksibel",
+        "highlights": ["Pendampingan makan, minum obat, dan mobilitas", "Laporan singkat ke keluarga setelah sesi", "Minimal pemesanan 1 jam"],
         "desc": "Pendampingan aktivitas harian di rumah dengan penuh empati dan kesabaran.",
     },
     {
@@ -80,6 +90,8 @@ CATALOG = [
         "unit": "perjalanan",
         "icon": "🚗",
         "badge": "Terjadwal",
+        "eta": "Pesan minimal H-1",
+        "highlights": ["Bantuan naik-turun kendaraan", "Tersedia opsi tunggu selama kontrol", "Pengemudi ramah lansia"],
         "desc": "Transportasi ramah lansia untuk kunjungan kontrol rutin ke klinik atau rumah sakit.",
     },
     {
@@ -91,6 +103,8 @@ CATALOG = [
         "unit": "kunjungan",
         "icon": "🏠",
         "badge": "Home Care",
+        "eta": "Sesuai jadwal tersedia",
+        "highlights": ["Pengecekan tanda vital dasar", "Bantuan perawatan ringan di rumah", "Catatan perkembangan untuk keluarga"],
         "desc": "Kunjungan mitra perawatan ke rumah untuk cek tanda vital dan dukungan pemulihan.",
     },
     {
@@ -102,6 +116,8 @@ CATALOG = [
         "unit": "jam",
         "icon": "☕",
         "badge": "Sosial",
+        "eta": "Penjadwalan fleksibel",
+        "highlights": ["Membaca bersama, permainan memori, atau bincang santai", "Mengurangi rasa kesepian di rumah", "Cocok untuk lansia yang tinggal sendiri"],
         "desc": "Teman berbincang, membaca, dan aktivitas ringan untuk menjaga kesehatan mental.",
     },
     {
@@ -113,6 +129,8 @@ CATALOG = [
         "unit": "sesi",
         "icon": "🧘",
         "badge": "Gratis",
+        "eta": "Jadwal rutin mingguan",
+        "highlights": ["Gerakan peregangan lembut & aman", "Membangun pertemanan antar lansia", "Gratis melalui jejaring komunitas"],
         "desc": "Aktivitas kebugaran bersama komunitas sekitar; jadwal mengikuti wilayah layanan.",
     },
     {
@@ -124,6 +142,8 @@ CATALOG = [
         "unit": "sesi",
         "icon": "👨‍👩‍👧",
         "badge": "Gratis",
+        "eta": "Sesi daring / tatap muka",
+        "highlights": ["Panduan pembagian peran perawatan keluarga", "Tips komunikasi ramah lansia", "Gratis untuk keluarga terdaftar"],
         "desc": "Sesi informasi, berbagi pengalaman, dan panduan perencanaan perawatan keluarga.",
     },
     {
@@ -135,6 +155,8 @@ CATALOG = [
         "unit": "sesi",
         "icon": "🛡️",
         "badge": "Gratis",
+        "eta": "Respon 1–2 hari kerja",
+        "highlights": ["Informasi alur administrasi BPJS & bansos", "Edukasi pencegahan penipuan keuangan lansia", "Layanan informasi gratis"],
         "desc": "Panduan administrasi BPJS, perlindungan finansial, dan akses program bantuan lansia.",
     },
     {
@@ -146,6 +168,8 @@ CATALOG = [
         "unit": "buah",
         "icon": "💊",
         "badge": "Praktis",
+        "eta": "Antar hari yang sama",
+        "highlights": ["Label huruf besar (Senin–Minggu, Pagi–Malam)", "Tutup mudah dibuka untuk tangan lansia", "Material food-grade bebas BPA"],
         "desc": "Wadah obat berlabel besar (Pagi–Malam) agar jadwal minum obat lebih mudah dipantau.",
     },
 ]

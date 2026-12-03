@@ -4,9 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#075b59">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="description" content="HARKAT LANSIA 2.0 — Ekosistem layanan, belanja, pendampingan, dan rutinitas harian ramah lansia untuk keluarga Indonesia.">
   <title>HARKAT LANSIA — Orang Tua Terawat, Keluarga Tenang</title>
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="manifest" href="/static/manifest.json">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -168,7 +171,14 @@
           <button type="button" class="filter" data-group="Gratis" onclick="Harkat.setFilter('Gratis', this)">Gratis</button>
           <span id="activePillarChip"></span>
         </div>
-        <span class="resultCount" id="resultCount"></span>
+        <div class="catalogMetaRight">
+          <span class="resultCount" id="resultCount"></span>
+          <select id="sortSelect" class="sortSelect" onchange="Harkat.renderCatalog()" aria-label="Urutkan layanan">
+            <option value="default">Urut: Rekomendasi</option>
+            <option value="cheapest">Harga terendah</option>
+            <option value="free">Gratis dulu</option>
+          </select>
+        </div>
       </div>
 
       <div class="catalog" id="catalogList"></div>
@@ -207,6 +217,14 @@
         </select>
         <button type="submit">+ Tambah</button>
       </form>
+
+      <div class="quickPresets" aria-label="Tambahkan cepat rutinitas umum">
+        <span>Tambah cepat:</span>
+        <button type="button" onclick="Harkat.quickAddCheck('Cek tekanan darah','Pagi')">+ Cek tekanan darah</button>
+        <button type="button" onclick="Harkat.quickAddCheck('Jalan pagi 15 menit','Pagi')">+ Jalan pagi 15 mnt</button>
+        <button type="button" onclick="Harkat.quickAddCheck('Minum vitamin harian','Siang')">+ Minum vitamin</button>
+        <button type="button" onclick="Harkat.quickAddCheck('Video call keluarga','Malam')">+ Video call keluarga</button>
+      </div>
     </section>
 
     <section class="section ecosystem">
@@ -435,7 +453,19 @@
           <input id="sosPhoneInput" type="tel" required maxlength="30" placeholder="08xxxxxxxxxx">
         </label>
         <button class="cta" type="submit">Simpan Kontak Keluarga</button>
+        <button type="button" class="ctaSecondary" onclick="Harkat.copyEmergencyInfo()">📋 Salin Ringkasan Alamat &amp; Kontak Darurat</button>
       </form>
+    </div>
+  </div>
+
+  <!-- Item Detail Modal -->
+  <div class="shade" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle" onclick="Harkat.outside(event,'detailModal')">
+    <div class="sheet">
+      <div class="sheetHead">
+        <h2 id="detailModalTitle">Detail Layanan</h2>
+        <button type="button" class="closeBtn" onclick="Harkat.closeSheet('detailModal')" aria-label="Tutup">×</button>
+      </div>
+      <div id="detailContent"></div>
     </div>
   </div>
 

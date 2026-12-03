@@ -4,9 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#075b59">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="description" content="HARKAT LANSIA 2.0 — Ekosistem layanan, belanja, pendampingan, dan rutinitas harian ramah lansia untuk keluarga Indonesia.">
   <title>HARKAT LANSIA — Orang Tua Terawat, Keluarga Tenang</title>
   <link rel="icon" type="image/svg+xml" href="./static/favicon.svg">
+  <link rel="manifest" href="./static/manifest.json">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -208,7 +211,14 @@
           <button type="button" class="filter" data-group="Gratis" onclick="Harkat.setFilter('Gratis', this)">Gratis</button>
           <span id="activePillarChip"></span>
         </div>
-        <span class="resultCount" id="resultCount"></span>
+        <div class="catalogMetaRight">
+          <span class="resultCount" id="resultCount"></span>
+          <select id="sortSelect" class="sortSelect" onchange="Harkat.renderCatalog()" aria-label="Urutkan layanan">
+            <option value="default">Urut: Rekomendasi</option>
+            <option value="cheapest">Harga terendah</option>
+            <option value="free">Gratis dulu</option>
+          </select>
+        </div>
       </div>
 
       <div class="catalog" id="catalogList"></div>
@@ -247,6 +257,14 @@
         </select>
         <button type="submit">+ Tambah</button>
       </form>
+
+      <div class="quickPresets" aria-label="Tambahkan cepat rutinitas umum">
+        <span>Tambah cepat:</span>
+        <button type="button" onclick="Harkat.quickAddCheck('Cek tekanan darah','Pagi')">+ Cek tekanan darah</button>
+        <button type="button" onclick="Harkat.quickAddCheck('Jalan pagi 15 menit','Pagi')">+ Jalan pagi 15 mnt</button>
+        <button type="button" onclick="Harkat.quickAddCheck('Minum vitamin harian','Siang')">+ Minum vitamin</button>
+        <button type="button" onclick="Harkat.quickAddCheck('Video call keluarga','Malam')">+ Video call keluarga</button>
+      </div>
     </section>
 
     <section class="section ecosystem">
@@ -475,7 +493,19 @@
           <input id="sosPhoneInput" type="tel" required maxlength="30" placeholder="08xxxxxxxxxx">
         </label>
         <button class="cta" type="submit">Simpan Kontak Keluarga</button>
+        <button type="button" class="ctaSecondary" onclick="Harkat.copyEmergencyInfo()">📋 Salin Ringkasan Alamat &amp; Kontak Darurat</button>
       </form>
+    </div>
+  </div>
+
+  <!-- Item Detail Modal -->
+  <div class="shade" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle" onclick="Harkat.outside(event,'detailModal')">
+    <div class="sheet">
+      <div class="sheetHead">
+        <h2 id="detailModalTitle">Detail Layanan</h2>
+        <button type="button" class="closeBtn" onclick="Harkat.closeSheet('detailModal')" aria-label="Tutup">×</button>
+      </div>
+      <div id="detailContent"></div>
     </div>
   </div>
 
@@ -483,7 +513,7 @@
 
   <script>
     window.HARKAT_STATIC_MODE = true;
-    window.HARKAT_CATALOG = [{"badge": "Populer", "desc": "Beras rendah glikemik, oatmeal, minyak sehat, dan kebutuhan pokok pilihan untuk keluarga.", "group": "Belanja", "icon": "\ud83e\uddfa", "id": 1, "name": "Paket Sembako Sehat", "pillar": "Daily Life", "price": 85000, "unit": "paket"}, {"badge": "Rendah Garam", "desc": "Pilihan makanan harian bertekstur lembut, bergizi seimbang, dan praktis.", "group": "Belanja", "icon": "\ud83e\udd63", "id": 2, "name": "Menu Sehat Lansia", "pillar": "Health", "price": 28000, "unit": "porsi"}, {"badge": "Harian", "desc": "Daya serap tinggi dan lembut di kulit untuk kebutuhan perawatan sehari-hari.", "group": "Belanja", "icon": "\ud83e\ude72", "id": 3, "name": "Popok Dewasa Nyaman", "pillar": "Care", "price": 65000, "unit": "pak"}, {"badge": "Anti Selip", "desc": "Alat bantu mobilitas ringan dengan pegangan nyaman dan ujung karet stabil.", "group": "Belanja", "icon": "\ud83e\uddaf", "id": 4, "name": "Tongkat Jalan Ergonomis", "pillar": "Care", "price": 120000, "unit": "buah"}, {"badge": "Favorit", "desc": "Pendampingan aktivitas harian di rumah dengan penuh empati dan kesabaran.", "group": "Jasa", "icon": "\ud83e\udd1d", "id": 5, "name": "Pendamping Lansia", "pillar": "Care", "price": 75000, "unit": "jam"}, {"badge": "Terjadwal", "desc": "Transportasi ramah lansia untuk kunjungan kontrol rutin ke klinik atau rumah sakit.", "group": "Jasa", "icon": "\ud83d\ude97", "id": 6, "name": "Antar Jemput Klinik", "pillar": "Care", "price": 50000, "unit": "perjalanan"}, {"badge": "Home Care", "desc": "Kunjungan mitra perawatan ke rumah untuk cek tanda vital dan dukungan pemulihan.", "group": "Jasa", "icon": "\ud83c\udfe0", "id": 7, "name": "Kunjungan Perawatan Rumah", "pillar": "Health", "price": 100000, "unit": "kunjungan"}, {"badge": "Sosial", "desc": "Teman berbincang, membaca, dan aktivitas ringan untuk menjaga kesehatan mental.", "group": "Jasa", "icon": "\u2615", "id": 8, "name": "Teman Aktivitas \u0026 Bincang", "pillar": "Wellbeing", "price": 40000, "unit": "jam"}, {"badge": "Gratis", "desc": "Aktivitas kebugaran bersama komunitas sekitar; jadwal mengikuti wilayah layanan.", "group": "Jasa", "icon": "\ud83e\uddd8", "id": 9, "name": "Senam Lansia Komunitas", "pillar": "Wellbeing", "price": 0, "unit": "sesi"}, {"badge": "Gratis", "desc": "Sesi informasi, berbagi pengalaman, dan panduan perencanaan perawatan keluarga.", "group": "Jasa", "icon": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67", "id": 10, "name": "Konsultasi Keluarga", "pillar": "Family", "price": 0, "unit": "sesi"}, {"badge": "Gratis", "desc": "Panduan administrasi BPJS, perlindungan finansial, dan akses program bantuan lansia.", "group": "Jasa", "icon": "\ud83d\udee1\ufe0f", "id": 11, "name": "Pendampingan Info Jaminan \u0026 Bantuan", "pillar": "Finance", "price": 0, "unit": "sesi"}, {"badge": "Praktis", "desc": "Wadah obat berlabel besar (Pagi\u2013Malam) agar jadwal minum obat lebih mudah dipantau.", "group": "Belanja", "icon": "\ud83d\udc8a", "id": 12, "name": "Kotak Pengingat Obat 7 Hari", "pillar": "Health", "price": 35000, "unit": "buah"}];
+    window.HARKAT_CATALOG = [{"badge": "Populer", "desc": "Beras rendah glikemik, oatmeal, minyak sehat, dan kebutuhan pokok pilihan untuk keluarga.", "eta": "Antar hari yang sama", "group": "Belanja", "highlights": ["Beras rendah glikemik 2 kg", "Oatmeal \u0026 minyak rendah jenuh", "Dikemas rapi dan mudah dibuka"], "icon": "\ud83e\uddfa", "id": 1, "name": "Paket Sembako Sehat", "pillar": "Daily Life", "price": 85000, "unit": "paket"}, {"badge": "Rendah Garam", "desc": "Pilihan makanan harian bertekstur lembut, bergizi seimbang, dan praktis.", "eta": "Siap antar 45\u201360 menit", "group": "Belanja", "highlights": ["Tekstur lembut \u0026 mudah dikunyah", "Rendah natrium \u0026 tanpa MSG berlebih", "Porsi seimbang protein dan sayur"], "icon": "\ud83e\udd63", "id": 2, "name": "Menu Sehat Lansia", "pillar": "Health", "price": 28000, "unit": "porsi"}, {"badge": "Harian", "desc": "Daya serap tinggi dan lembut di kulit untuk kebutuhan perawatan sehari-hari.", "eta": "Antar hari yang sama", "group": "Belanja", "highlights": ["Bahan lembut \u0026 sirkulasi udara baik", "Daya serap tinggi untuk malam hari", "Tersedia ukuran M, L, dan XL (tulis di catatan)"], "icon": "\ud83e\ude72", "id": 3, "name": "Popok Dewasa Nyaman", "pillar": "Care", "price": 65000, "unit": "pak"}, {"badge": "Anti Selip", "desc": "Alat bantu mobilitas ringan dengan pegangan nyaman dan ujung karet stabil.", "eta": "Antar 1\u20132 hari kerja", "group": "Belanja", "highlights": ["Tinggi dapat disesuaikan", "Pegangan empuk tidak licin", "Ujung karet stabil untuk lantai rumah"], "icon": "\ud83e\uddaf", "id": 4, "name": "Tongkat Jalan Ergonomis", "pillar": "Care", "price": 120000, "unit": "buah"}, {"badge": "Favorit", "desc": "Pendampingan aktivitas harian di rumah dengan penuh empati dan kesabaran.", "eta": "Penjadwalan fleksibel", "group": "Jasa", "highlights": ["Pendampingan makan, minum obat, dan mobilitas", "Laporan singkat ke keluarga setelah sesi", "Minimal pemesanan 1 jam"], "icon": "\ud83e\udd1d", "id": 5, "name": "Pendamping Lansia", "pillar": "Care", "price": 75000, "unit": "jam"}, {"badge": "Terjadwal", "desc": "Transportasi ramah lansia untuk kunjungan kontrol rutin ke klinik atau rumah sakit.", "eta": "Pesan minimal H-1", "group": "Jasa", "highlights": ["Bantuan naik-turun kendaraan", "Tersedia opsi tunggu selama kontrol", "Pengemudi ramah lansia"], "icon": "\ud83d\ude97", "id": 6, "name": "Antar Jemput Klinik", "pillar": "Care", "price": 50000, "unit": "perjalanan"}, {"badge": "Home Care", "desc": "Kunjungan mitra perawatan ke rumah untuk cek tanda vital dan dukungan pemulihan.", "eta": "Sesuai jadwal tersedia", "group": "Jasa", "highlights": ["Pengecekan tanda vital dasar", "Bantuan perawatan ringan di rumah", "Catatan perkembangan untuk keluarga"], "icon": "\ud83c\udfe0", "id": 7, "name": "Kunjungan Perawatan Rumah", "pillar": "Health", "price": 100000, "unit": "kunjungan"}, {"badge": "Sosial", "desc": "Teman berbincang, membaca, dan aktivitas ringan untuk menjaga kesehatan mental.", "eta": "Penjadwalan fleksibel", "group": "Jasa", "highlights": ["Membaca bersama, permainan memori, atau bincang santai", "Mengurangi rasa kesepian di rumah", "Cocok untuk lansia yang tinggal sendiri"], "icon": "\u2615", "id": 8, "name": "Teman Aktivitas \u0026 Bincang", "pillar": "Wellbeing", "price": 40000, "unit": "jam"}, {"badge": "Gratis", "desc": "Aktivitas kebugaran bersama komunitas sekitar; jadwal mengikuti wilayah layanan.", "eta": "Jadwal rutin mingguan", "group": "Jasa", "highlights": ["Gerakan peregangan lembut \u0026 aman", "Membangun pertemanan antar lansia", "Gratis melalui jejaring komunitas"], "icon": "\ud83e\uddd8", "id": 9, "name": "Senam Lansia Komunitas", "pillar": "Wellbeing", "price": 0, "unit": "sesi"}, {"badge": "Gratis", "desc": "Sesi informasi, berbagi pengalaman, dan panduan perencanaan perawatan keluarga.", "eta": "Sesi daring / tatap muka", "group": "Jasa", "highlights": ["Panduan pembagian peran perawatan keluarga", "Tips komunikasi ramah lansia", "Gratis untuk keluarga terdaftar"], "icon": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67", "id": 10, "name": "Konsultasi Keluarga", "pillar": "Family", "price": 0, "unit": "sesi"}, {"badge": "Gratis", "desc": "Panduan administrasi BPJS, perlindungan finansial, dan akses program bantuan lansia.", "eta": "Respon 1\u20132 hari kerja", "group": "Jasa", "highlights": ["Informasi alur administrasi BPJS \u0026 bansos", "Edukasi pencegahan penipuan keuangan lansia", "Layanan informasi gratis"], "icon": "\ud83d\udee1\ufe0f", "id": 11, "name": "Pendampingan Info Jaminan \u0026 Bantuan", "pillar": "Finance", "price": 0, "unit": "sesi"}, {"badge": "Praktis", "desc": "Wadah obat berlabel besar (Pagi\u2013Malam) agar jadwal minum obat lebih mudah dipantau.", "eta": "Antar hari yang sama", "group": "Belanja", "highlights": ["Label huruf besar (Senin\u2013Minggu, Pagi\u2013Malam)", "Tutup mudah dibuka untuk tangan lansia", "Material food-grade bebas BPA"], "icon": "\ud83d\udc8a", "id": 12, "name": "Kotak Pengingat Obat 7 Hari", "pillar": "Health", "price": 35000, "unit": "buah"}];
   </script>
   <script src="./static/app.js"></script>
 </body>

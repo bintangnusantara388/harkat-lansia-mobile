@@ -640,9 +640,124 @@ h1 em {
   font-weight: 700;
 }
 
+.catalogMetaRight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .resultCount {
   font-size: 0.84rem;
   color: var(--muted);
+}
+
+.sortSelect {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 7px 11px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.itemTopBtn {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  width: 100%;
+  display: flex;
+  gap: 13px;
+  align-items: flex-start;
+  color: inherit;
+}
+
+.itemEta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 7px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--teal-mid);
+}
+
+.quickPresets {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.quickPresets button {
+  border: 1px dashed #b9d7ca;
+  background: var(--mint-soft);
+  color: var(--teal-dark);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.quickPresets button:hover {
+  background: var(--mint);
+  border-color: var(--teal);
+}
+
+.detailHero {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--cream);
+  border: 1px solid #efe7d6;
+  margin-bottom: 16px;
+}
+
+.detailIcon {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 2.2rem;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
+}
+
+.detailHighlights {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0 18px;
+  display: grid;
+  gap: 8px;
+}
+
+.detailHighlights li {
+  background: var(--mint-soft);
+  border: 1px solid #d5ebe1;
+  border-radius: 11px;
+  padding: 10px 13px;
+  font-size: 0.9rem;
+  color: var(--teal-dark);
+  font-weight: 500;
+}
+
+.detailFoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
 }
 
 /* Catalog Grid */

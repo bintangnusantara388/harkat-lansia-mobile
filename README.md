@@ -3,13 +3,13 @@
 Aplikasi prototipe mobile-first untuk ekosistem dukungan lansia & keluarga (**Orang Tua Terawat, Keluarga Tenang**) berbasis Flask + SQLite.
 
 ## Fitur Utama
-- **Antarmuka Ramah Lansia & Responsif:** Navigasi bawah pada layar mobile, navigasi atas pada desktop, serta tombol **A+ (Mode Huruf Besar)** yang tersimpan otomatis.
+- **Antarmuka Ramah Lansia, Responsif & PWA:** Navigasi bawah (dengan scroll-spy), navigasi atas desktop, tombol **A+ (Mode Huruf Besar)**, serta dukungan **Progressive Web App (PWA)** agar dapat dipasang ke layar utama HP.
 - **Beranda Kontekstual & 4 Mode Peran Demo:** *Lansia*, *Keluarga*, *Caregiver*, dan *Provider/Mitra* dengan panduan kontekstual dan simulasi pengelolaan status pesanan.
 - **6 Pilar Layanan Interaktif:** *Health*, *Care*, *Wellbeing*, *Finance*, *Daily Life*, dan *Family* — klik pilar untuk langsung menyaring katalog.
-- **Marketplace Produk & Jasa (12 Layanan):** Pencarian cepat, filter kategori (*Semua*, *Belanja*, *Jasa*, *Gratis*), kontrol jumlah langsung di kartu, floating cart bar, persistensi keranjang di browser, dan checkout dengan catatan.
-- **Riwayat & Status Pesanan (SQLite):** Pelacakan pesanan dengan pembaruan status (`Pesanan diterima` → `Diproses` → `Dalam perjalanan` → `Selesai` / `Dibatalkan`).
-- **Care Assistant — Rutinitas Harian (SQLite):** Checklist dengan progres harian, pengelompokan waktu (*Pagi*, *Siang*, *Sore*, *Malam*, *Fleksibel*), tambah aktivitas kustom, dan hapus aktivitas.
-- **Modal Wilayah Layanan & Bantuan Darurat (Demo):** Pengaturan wilayah layanan serta lembar informasi darurat (`112`, `119`, dan kontak keluarga tersimpan lokal) dengan peringatan keselamatan yang jelas.
+- **Marketplace Produk & Jasa (12 Layanan):** Pencarian cepat, pengurutan (*Rekomendasi*, *Harga terendah*, *Gratis dulu*), filter kategori (*Semua*, *Belanja*, *Jasa*, *Gratis*), **Detail Layanan** lengkap dengan estimasi waktu & keunggulan, kontrol jumlah langsung di kartu, floating cart bar, auto-isi profil pemesan, dan checkout dengan catatan.
+- **Riwayat, Status & Pesan Lagi (SQLite / Browser):** Pelacakan pesanan dengan pembaruan status (`Pesanan diterima` → `Diproses` → `Dalam perjalanan` → `Selesai` / `Dibatalkan`) serta tombol **Pesan Lagi** sekali ketuk.
+- **Care Assistant — Rutinitas Harian:** Checklist dengan progres harian, pengelompokan waktu (*Pagi*, *Siang*, *Sore*, *Malam*, *Fleksibel*), tombol **Tambah Cepat** rutinitas umum, tambah kustom, dan hapus aktivitas.
+- **Modal Wilayah Layanan & Bantuan Darurat (Demo):** Pengaturan wilayah layanan serta lembar informasi darurat (`112`, `119`, kontak keluarga tersimpan lokal, dan tombol salin ringkasan darurat) dengan peringatan keselamatan yang jelas.
 
 ## Cara Menjalankan
 
