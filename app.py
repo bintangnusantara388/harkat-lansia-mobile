@@ -512,6 +512,17 @@ def home():
     return render_template("index.html", catalog=fetch_catalog(only_active=True), pillars=PILLARS)
 
 
+@app.get("/poster")
+def poster_page():
+    family_photo = os.path.join(BASE_DIR, "static", "poster-family.jpg")
+    raw_mode = request.args.get("raw") == "1"
+    return render_template(
+        "poster.html",
+        has_family_photo=os.path.exists(family_photo),
+        raw_mode=raw_mode,
+    )
+
+
 @app.get("/api/catalog")
 def catalog():
     return jsonify(fetch_catalog(only_active=True))
