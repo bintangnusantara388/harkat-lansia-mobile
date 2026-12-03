@@ -184,12 +184,21 @@
     localStorage.setItem(STORAGE_KEYS.role, role);
     const cfg = ROLE_CONFIG[role];
 
-    document.getElementById("roleName").textContent = role;
-    document.getElementById("greeting").textContent = `${getGreetingPrefix()} • ${cfg.eyebrow}`;
-    document.getElementById("heroTitle").innerHTML = cfg.title;
-    document.getElementById("heroSub").textContent = cfg.subtitle;
-    document.getElementById("roleStripBadge").textContent = `${cfg.icon} ${role}`;
-    document.getElementById("roleStripTip").textContent = cfg.tip;
+    const setText = (id, text) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    };
+    const setHtml = (id, html) => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = html;
+    };
+
+    setText("roleName", role);
+    setText("greeting", `${getGreetingPrefix()} • ${cfg.eyebrow}`);
+    setHtml("heroTitle", cfg.title);
+    setText("heroSub", cfg.subtitle);
+    setText("roleStripBadge", `${cfg.icon} ${role}`);
+    setText("roleStripTip", cfg.tip);
 
     document.querySelectorAll(".roleOption").forEach((opt) => {
       opt.classList.toggle("active", opt.dataset.role === role);
@@ -205,6 +214,15 @@
     if (!silent) {
       notify(`Beralih ke mode demo: ${role}`);
     }
+  }
+
+  function openWorkspace(tab) {
+    const isDaily = tab === "daily";
+    document.getElementById("tabBtnCatalog")?.classList.toggle("active", !isDaily);
+    document.getElementById("tabBtnDaily")?.classList.toggle("active", isDaily);
+    document.getElementById("catalog")?.classList.toggle("active", !isDaily);
+    document.getElementById("daily")?.classList.toggle("active", isDaily);
+    jump("workspace", isDaily ? "daily" : "catalog");
   }
 
   /* Area */
@@ -232,7 +250,7 @@
 
   function selectPillar(pillarKey) {
     filterPillar = filterPillar === pillarKey ? "" : pillarKey;
-    document.querySelectorAll(".pillar, .pillarCard").forEach((card) => {
+    document.querySelectorAll(".pillar, .pillarCard, .pillarRow").forEach((card) => {
       card.classList.toggle("active", card.dataset.pillar === filterPillar);
     });
     const resetLink = document.getElementById("resetPillarBtn");
@@ -241,13 +259,13 @@
     }
     renderCatalog();
     if (filterPillar) {
-      jump("catalog", "catalog");
+      openWorkspace("catalog");
     }
   }
 
   function clearPillarFilter() {
     filterPillar = "";
-    document.querySelectorAll(".pillar, .pillarCard").forEach((card) => card.classList.remove("active"));
+    document.querySelectorAll(".pillar, .pillarCard, .pillarRow").forEach((card) => card.classList.remove("active"));
     const resetLink = document.getElementById("resetPillarBtn");
     if (resetLink) resetLink.hidden = true;
     renderCatalog();
@@ -315,13 +333,9 @@
             <button type="button" class="itemTopBtn" onclick="Harkat.openDetail(${p.id})" aria-label="Lihat detail ${esc(p.name)}">
               <div class="itemIcon" aria-hidden="true">${esc(p.icon)}</div>
               <div class="itemInfo">
-                <div class="itemMeta">
-                  <span class="itemTag">${esc(p.group)} • ${esc(p.pillar)}</span>
-                  ${p.badge ? `<span class="${badgeClass}">${esc(p.badge)}</span>` : ""}
-                </div>
+                <span class="itemTag">${esc(p.group)} • ${esc(p.pillar)}</span>
                 <b>${esc(p.name)}</b>
                 <p>${esc(p.desc)}</p>
-                ${p.eta ? `<span class="itemEta">⏱ ${esc(p.eta)}</span>` : ""}
               </div>
             </button>
             <div class="itemFoot">
@@ -679,7 +693,10 @@
         : `${done} dari ${total} rutinitas selesai`;
     document.getElementById("progressPct").textContent = `${pct}%`;
     document.getElementById("progressFill").style.width = `${pct}%`;
-    document.getElementById("heroCheckStat").textContent = `${done}/${total} rutinitas hari ini`;
+    const hc = document.getElementById("heroCheckStat");
+    if (hc) hc.textContent = `${done}/${total} rutinitas hari ini`;
+    const wsBadge = document.getElementById("wsCheckBadge");
+    if (wsBadge) wsBadge.textContent = `${done}/${total}`;
 
     if (!total) {
       wrap.innerHTML = `<p class="muted">Belum ada rutinitas hari ini. Tambahkan aktivitas di bawah.</p>`;
@@ -998,8 +1015,7 @@
 
   function setupScrollSpy() {
     const sections = [
-      { id: "daily", nav: "daily" },
-      { id: "catalog", nav: "catalog" },
+      { id: "workspace", nav: "catalog" },
       { id: "worrySection", nav: "worry" },
     ];
     let ticking = false;
@@ -1203,6 +1219,7 @@
     saveSosContact,
     copyEmergencyInfo,
     openSheet,
+    openWorkspace,
     closeSheet,
     outside,
     saveAreaForm,
