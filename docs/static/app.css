@@ -180,20 +180,16 @@ main { max-width: 1240px; margin: 0 auto; padding: 14px 16px 0; display: grid; g
 .lansiaBigGrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
 .bigBtn {
   border: 0;
-  border-radius: 15px;
-  padding: 16px 8px;
+  border-radius: 14px;
+  padding: 15px 8px;
   color: #fff;
   display: grid;
   justify-items: center;
   text-align: center;
-  gap: 4px;
-  min-height: 98px;
-  transition: transform 0.14s, filter 0.14s;
+  gap: 5px;
 }
-.bigBtn:hover { transform: translateY(-2px); filter: brightness(1.04); }
-.bigBtn span { font-size: 1.95rem; }
-.bigBtn b { font-size: 0.88rem; line-height: 1.2; letter-spacing: 0.2px; }
-.bigBtn small { font-size: 0.72rem; opacity: 0.92; font-weight: 600; }
+.bigBtn span { font-size: 1.75rem; }
+.bigBtn b { font-size: 0.84rem; line-height: 1.2; }
 .bigBtn.coral { background: #dc4c54; }
 .bigBtn.orange { background: #e07b28; }
 .bigBtn.gold { background: #c99210; }
@@ -204,70 +200,16 @@ main { max-width: 1240px; margin: 0 auto; padding: 14px 16px 0; display: grid; g
   margin-top: 10px;
   width: 100%;
   border: 0;
-  border-radius: 14px;
-  padding: 15px 16px;
-  min-height: 58px;
+  border-radius: 13px;
+  padding: 13px 16px;
   background: var(--red);
   color: #fff;
-  font-size: 1rem;
-  font-weight: 800;
+  font-size: 0.94rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
+  gap: 8px;
   letter-spacing: 0.5px;
-  box-shadow: 0 6px 18px rgba(201, 56, 56, 0.25);
-}
-
-/* Simple Distraction-Free Mode for Lansia */
-body.mode-lansia .nonLansiaSection,
-body.mode-lansia .posterHeaderPhoto,
-body.mode-lansia [data-nav="worry"],
-body.mode-lansia .wsToolbar .sortSelect {
-  display: none !important;
-}
-body.mode-lansia .posterHeader {
-  padding: 16px 20px;
-}
-body.mode-lansia .posterHeaderCopy h1 {
-  font-size: clamp(1.45rem, 3vw, 2rem);
-}
-body.mode-lansia .posterHeaderCopy p {
-  font-size: 0.96rem;
-}
-body.mode-lansia .lansiaDock {
-  padding: 18px;
-}
-body.mode-lansia .bigBtn {
-  min-height: 112px;
-  padding: 18px 10px;
-}
-body.mode-lansia .bigBtn span {
-  font-size: 2.2rem;
-}
-body.mode-lansia .bigBtn b {
-  font-size: 0.96rem;
-}
-body.mode-lansia .bigBtn small {
-  font-size: 0.78rem;
-}
-body.mode-lansia .bigBtnSos {
-  min-height: 66px;
-  font-size: 1.08rem;
-}
-body.mode-lansia .checkMain input {
-  width: 24px;
-  height: 24px;
-}
-body.mode-lansia .checkText span {
-  font-size: 0.96rem;
-}
-body.mode-lansia .itemInfo b {
-  font-size: 0.98rem;
-}
-body.mode-lansia .addBtn {
-  padding: 9px 14px;
-  font-size: 0.86rem;
 }
 
 /* Navy Poster Banner Header */

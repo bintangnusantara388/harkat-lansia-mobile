@@ -74,30 +74,29 @@
       </div>
     </section>
 
-    <!-- Lansia Mode Big-Button Interface (simple view when role = Lansia) -->
+    <!-- Lansia Mode Big-Button Interface (appears cleanly only when role = Lansia) -->
     <section class="lansiaDock" id="lansiaDock" hidden>
       <div class="sectionBannerHead">
         <span>MODE LANSIA — 7 TOMBOL UTAMA MUDAH DIGUNAKAN</span>
-        <button type="button" class="titleReset" onclick="Harkat.applyRole('Keluarga')">Tampilan Lengkap</button>
       </div>
       <div class="lansiaBigGrid">
         <button type="button" class="bigBtn coral" onclick="Harkat.selectPillar('Health')">
-          <span>❤️</span><b>KESEHATAN</b><small>Dokter &amp; Obat</small>
+          <span>❤️</span><b>KESEHATAN</b>
         </button>
         <button type="button" class="bigBtn orange" onclick="Harkat.selectPillar('Care')">
-          <span>🏡</span><b>PERAWATAN</b><small>Panggil Caregiver</small>
+          <span>🏡</span><b>PERAWATAN</b>
         </button>
         <button type="button" class="bigBtn gold" onclick="Harkat.selectPillar('Wellbeing')">
-          <span>🌼</span><b>WELLBEING</b><small>Senam &amp; Teman</small>
+          <span>🌼</span><b>WELLBEING</b>
         </button>
         <button type="button" class="bigBtn green" onclick="Harkat.selectPillar('Finance')">
-          <span>🛡️</span><b>KEUANGAN</b><small>BPJS &amp; Bantuan</small>
+          <span>🛡️</span><b>KEUANGAN</b>
         </button>
         <button type="button" class="bigBtn blue" onclick="Harkat.selectPillar('Daily Life')">
-          <span>🛒</span><b>HARIAN</b><small>Belanja &amp; Makan</small>
+          <span>🛒</span><b>HARIAN</b>
         </button>
         <button type="button" class="bigBtn purple" onclick="Harkat.triggerLansiaAction('anak')">
-          <span>👨‍👩‍👧</span><b>KELUARGA</b><small>Telepon Anak</small>
+          <span>👨‍👩‍👧</span><b>KELUARGA</b>
         </button>
       </div>
       <button type="button" class="bigBtnSos" onclick="Harkat.openSheet('emergencyModal')">
@@ -106,7 +105,7 @@
     </section>
 
     <!-- Poster 3-Column Core: 6 PILAR LAYANAN | EKOSISTEM HARKAT LANSIA | SAYA KHAWATIR AYAH/IBU -->
-    <section class="posterCoreGrid nonLansiaSection" id="pillarsSection">
+    <section class="posterCoreGrid" id="pillarsSection">
       <!-- Column 1: 6 PILAR LAYANAN -->
       <div class="posterBox" id="pillars">
         <div class="navyTitle">
@@ -300,7 +299,7 @@
     </section>
 
     <!-- 4 JENIS PENGGUNA -->
-    <section class="posterSection nonLansiaSection">
+    <section class="posterSection">
       <div class="navyTitle"><span>4 JENIS PENGGUNA</span></div>
       <div class="users4Grid">
         <div class="userRoleCard" data-user-card="Lansia" onclick="Harkat.applyRole('Lansia')">
@@ -417,7 +416,7 @@
     </section>
 
     <!-- 4 Kartu Bawah Poster: AI CARE ASSISTANT | MODEL BISNIS | ROADMAP PENGEMBANGAN | PERAN PERGURUAN TINGGI -->
-    <section class="strategyGrid nonLansiaSection">
+    <section class="strategyGrid">
       <article class="strategyCard">
         <div class="navyTitle"><span>AI CARE ASSISTANT</span></div>
         <p class="sIntro">Memantau pola harian &amp; kesehatan lansia serta memberi rekomendasi:</p>
@@ -476,7 +475,7 @@
     </section>
 
     <!-- Banner Penutup Poster -->
-    <section class="impactBanner nonLansiaSection">
+    <section class="impactBanner">
       <div class="impactRow">
         <div class="impactQuote">
           <span class="heartHands" aria-hidden="true">🤲</span>
