@@ -1,0 +1,11 @@
+services:
+  harkat-lansia:
+    build: .
+    container_name: harkat-lansia
+    ports:
+      - "5000:5000"
+    volumes:
+      - harkat_data:/data
+    restart: unless-stopped
+volumes:
+  harkat_data:

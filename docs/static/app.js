@@ -1,0 +1,893 @@
+(() => {
+  const CATALOG = window.HARKAT_CATALOG || [];
+  const STATIC_MODE = Boolean(window.HARKAT_STATIC_MODE);
+
+  const DEFAULT_STATIC_TASKS = [
+    { task: "Minum air putih minimal 6 gelas", time_slot: "Pagi" },
+    { task: "Minum obat sesuai resep dokter", time_slot: "Pagi" },
+    { task: "Aktivitas ringan / peregangan 15 menit", time_slot: "Pagi" },
+    { task: "Makan teratur dengan gizi seimbang", time_slot: "Siang" },
+    { task: "Berkomunikasi dengan keluarga atau kerabat", time_slot: "Sore" },
+  ];
+
+  const ROLE_CONFIG = {
+    Lansia: {
+      icon: "👵",
+      eyebrow: "MODE LANSIA",
+      title: "Hari yang tenang,<br><em>semua terasa mudah.</em>",
+      subtitle: "Pantau rutinitas harian, pesan kebutuhan rumah, atau hubungi keluarga dengan cepat.",
+      tip: "Tips: Aktifkan tombol A+ di kanan atas agar tulisan lebih besar dan nyaman dibaca.",
+    },
+    Keluarga: {
+      icon: "👨‍👩‍👧",
+      eyebrow: "MODE KELUARGA",
+      title: "Merawat orang tua,<br><em>lebih mudah bersama.</em>",
+      subtitle: "Pesan kebutuhan, jadwalkan pendamping, dan pantau rutinitas orang tua dari satu tempat.",
+      tip: "Anda dapat menambahkan aktivitas harian baru dan memantau riwayat pesanan keluarga.",
+    },
+    Caregiver: {
+      icon: "🧑‍⚕️",
+      eyebrow: "MODE CAREGIVER",
+      title: "Dampingi dengan hati,<br><em>tercatat lebih rapi.</em>",
+      subtitle: "Kelola checklist pendampingan harian dan perbarui progres layanan untuk keluarga.",
+      tip: "Di mode Caregiver, Anda dapat memperbarui status pesanan pada menu Riwayat Pesanan.",
+    },
+    Provider: {
+      icon: "🏥",
+      eyebrow: "MODE MITRA / PROVIDER",
+      title: "Layanan terpercaya,<br><em>keluarga lebih tenang.</em>",
+      subtitle: "Lihat pesanan masuk dan simulasi pembaruan status layanan secara langsung.",
+      tip: "Buka menu Pesanan untuk memproses, mengirim, atau menyelesaikan pesanan demo.",
+    },
+  };
+
+  const STORAGE_KEYS = {
+    cart: "harkat_cart_v2",
+    role: "harkat_role_v2",
+    area: "harkat_area_v2",
+    largeText: "harkat_large_text_v2",
+    sosContact: "harkat_sos_contact_v2",
+    staticOrders: "harkat_static_orders_v2",
+    staticChecks: "harkat_static_checks_v2",
+  };
+
+  function todayKey() {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+
+  function nowLabel() {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${pad(d.getDate())}-${pad(d.getMonth() + 1)}-${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function loadStaticChecks() {
+    const day = todayKey();
+    const store = loadJSON(STORAGE_KEYS.staticChecks, {});
+    if (!Array.isArray(store[day]) || !store[day].length) {
+      store[day] = DEFAULT_STATIC_TASKS.map((t, idx) => ({
+        id: idx + 1,
+        user: "Demo Lansia",
+        task: t.task,
+        done: 0,
+        day,
+        time_slot: t.time_slot,
+      }));
+      localStorage.setItem(STORAGE_KEYS.staticChecks, JSON.stringify(store));
+    }
+    return store[day];
+  }
+
+  function saveStaticChecks(items) {
+    const day = todayKey();
+    const store = loadJSON(STORAGE_KEYS.staticChecks, {});
+    store[day] = items;
+    localStorage.setItem(STORAGE_KEYS.staticChecks, JSON.stringify(store));
+  }
+
+  let cart = loadJSON(STORAGE_KEYS.cart, []);
+  let role = localStorage.getItem(STORAGE_KEYS.role) || "Keluarga";
+  if (!ROLE_CONFIG[role]) role = "Keluarga";
+  let area = localStorage.getItem(STORAGE_KEYS.area) || "Yogyakarta & Sekitarnya";
+  let filterGroup = "Semua";
+  let filterPillar = "";
+  let checklistItems = [];
+  let ordersCache = [];
+  let toastTimer = null;
+
+  function loadJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function saveCart() {
+    localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(cart));
+  }
+
+  function esc(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function money(amount) {
+    return new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      maximumFractionDigits: 0,
+    }).format(amount || 0);
+  }
+
+  function getGreetingPrefix() {
+    const hour = new Date().getHours();
+    if (hour < 11) return "SELAMAT PAGI";
+    if (hour < 15) return "SELAMAT SIANG";
+    if (hour < 18) return "SELAMAT SORE";
+    return "SELAMAT MALAM";
+  }
+
+  function notify(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  function setActiveNav(navId) {
+    document.querySelectorAll(".navitem, .desktopNav button").forEach((btn) => {
+      btn.classList.toggle("selected", btn.dataset.nav === navId);
+      btn.classList.toggle("active", btn.dataset.nav === navId);
+    });
+  }
+
+  function jump(sectionId, navId) {
+    const target = document.getElementById(sectionId);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    if (navId) setActiveNav(navId);
+  }
+
+  /* Accessibility: Large Text Mode */
+  function applyLargeText(enabled) {
+    document.documentElement.classList.toggle("large-text", enabled);
+    const btn = document.getElementById("textScaleBtn");
+    if (btn) {
+      btn.classList.toggle("active", enabled);
+      btn.setAttribute("aria-pressed", String(enabled));
+    }
+    localStorage.setItem(STORAGE_KEYS.largeText, enabled ? "1" : "0");
+  }
+
+  function toggleLargeText() {
+    const next = !document.documentElement.classList.contains("large-text");
+    applyLargeText(next);
+    notify(next ? "Mode huruf besar diaktifkan" : "Ukuran huruf dikembalikan normal");
+  }
+
+  /* Role Switcher */
+  function applyRole(nextRole, silent = false) {
+    if (!ROLE_CONFIG[nextRole]) return;
+    role = nextRole;
+    localStorage.setItem(STORAGE_KEYS.role, role);
+    const cfg = ROLE_CONFIG[role];
+
+    document.getElementById("roleName").textContent = role;
+    document.getElementById("greeting").textContent = `${getGreetingPrefix()} • ${cfg.eyebrow}`;
+    document.getElementById("heroTitle").innerHTML = cfg.title;
+    document.getElementById("heroSub").textContent = cfg.subtitle;
+    document.getElementById("roleStripBadge").textContent = `${cfg.icon} ${role}`;
+    document.getElementById("roleStripTip").textContent = cfg.tip;
+
+    document.querySelectorAll(".roleOption").forEach((opt) => {
+      opt.classList.toggle("active", opt.dataset.role === role);
+    });
+
+    if (!silent) {
+      notify(`Beralih ke mode demo: ${role}`);
+    }
+  }
+
+  /* Area */
+  function applyArea(nextArea) {
+    area = nextArea.trim() || "Yogyakarta & Sekitarnya";
+    localStorage.setItem(STORAGE_KEYS.area, area);
+    document.getElementById("area").textContent = area;
+    const addrInput = document.getElementById("address");
+    if (addrInput && !addrInput.value.trim()) {
+      addrInput.placeholder = `Contoh: Jl. Kaliurang KM 6, ${area}`;
+    }
+  }
+
+  /* Pillar & Catalog Filtering */
+  function setFilter(group, el) {
+    filterGroup = group;
+    document.querySelectorAll(".filter").forEach((btn) => {
+      const match = el ? btn === el : btn.dataset.group === group;
+      btn.classList.toggle("active", match);
+    });
+    renderCatalog();
+  }
+
+  function selectPillar(pillarKey) {
+    filterPillar = filterPillar === pillarKey ? "" : pillarKey;
+    document.querySelectorAll(".pillar").forEach((card) => {
+      card.classList.toggle("active", card.dataset.pillar === filterPillar);
+    });
+    const resetLink = document.getElementById("resetPillarBtn");
+    if (resetLink) {
+      resetLink.hidden = !filterPillar;
+    }
+    renderCatalog();
+    if (filterPillar) {
+      jump("catalog", "catalog");
+    }
+  }
+
+  function clearPillarFilter() {
+    filterPillar = "";
+    document.querySelectorAll(".pillar").forEach((card) => card.classList.remove("active"));
+    const resetLink = document.getElementById("resetPillarBtn");
+    if (resetLink) resetLink.hidden = true;
+    renderCatalog();
+  }
+
+  function renderCatalog() {
+    const searchInput = document.getElementById("search");
+    const q = searchInput.value.trim().toLowerCase();
+    document.getElementById("clearSearchBtn").classList.toggle("visible", q.length > 0);
+
+    const activePillarWrap = document.getElementById("activePillarChip");
+    if (filterPillar) {
+      activePillarWrap.innerHTML = `<button type="button" class="pillarChip" onclick="Harkat.clearPillarFilter()">Pilar: ${esc(filterPillar)} ✕</button>`;
+    } else {
+      activePillarWrap.innerHTML = "";
+    }
+
+    const filtered = CATALOG.filter((item) => {
+      if (filterGroup === "Gratis") {
+        if (item.price !== 0) return false;
+      } else if (filterGroup !== "Semua" && item.group !== filterGroup) {
+        return false;
+      }
+      if (filterPillar && item.pillar !== filterPillar) return false;
+      if (!q) return true;
+      const hay = `${item.name} ${item.desc} ${item.pillar} ${item.group} ${item.badge || ""}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    document.getElementById("resultCount").textContent = `${filtered.length} layanan tersedia`;
+
+    const listEl = document.getElementById("catalogList");
+    if (!filtered.length) {
+      listEl.innerHTML = `
+        <div class="emptyState">
+          <p><strong>Belum ada layanan yang cocok.</strong></p>
+          <p class="muted">Coba kata kunci lain atau tampilkan semua kategori.</p>
+          <button type="button" class="linkBtn" onclick="Harkat.resetCatalogFilters()">Reset pencarian</button>
+        </div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered
+      .map((p) => {
+        const entry = cart.find((c) => c.id === p.id);
+        const qtyVal = entry ? entry.qty : 0;
+        const badgeClass = p.price === 0 ? "itemBadge free" : "itemBadge";
+        const actionHtml = qtyVal > 0
+          ? `<div class="stepper" aria-label="Jumlah ${esc(p.name)}">
+               <button type="button" onclick="Harkat.changeQty(${p.id}, -1)" aria-label="Kurangi jumlah">−</button>
+               <span>${qtyVal}</span>
+               <button type="button" onclick="Harkat.changeQty(${p.id}, 1)" aria-label="Tambah jumlah">+</button>
+             </div>`
+          : `<button type="button" class="addBtn" onclick="Harkat.addToCart(${p.id})">+ Tambah</button>`;
+
+        return `
+          <article class="item ${qtyVal > 0 ? "inCart" : ""}">
+            <div class="itemTop">
+              <div class="itemIcon" aria-hidden="true">${esc(p.icon)}</div>
+              <div class="itemInfo">
+                <div class="itemMeta">
+                  <span class="itemTag">${esc(p.group)} • ${esc(p.pillar)}</span>
+                  ${p.badge ? `<span class="${badgeClass}">${esc(p.badge)}</span>` : ""}
+                </div>
+                <b>${esc(p.name)}</b>
+                <p>${esc(p.desc)}</p>
+              </div>
+            </div>
+            <div class="itemFoot">
+              <div class="priceWrap">
+                <strong>${p.price ? money(p.price) : "Gratis"}</strong>
+                <small>/ ${esc(p.unit)}</small>
+              </div>
+              ${actionHtml}
+            </div>
+          </article>`;
+      })
+      .join("");
+  }
+
+  function resetCatalogFilters() {
+    document.getElementById("search").value = "";
+    filterGroup = "Semua";
+    filterPillar = "";
+    document.querySelectorAll(".filter").forEach((b) => {
+      b.classList.toggle("active", b.dataset.group === "Semua");
+    });
+    document.querySelectorAll(".pillar").forEach((c) => c.classList.remove("active"));
+    const resetLink = document.getElementById("resetPillarBtn");
+    if (resetLink) resetLink.hidden = true;
+    renderCatalog();
+  }
+
+  /* Cart */
+  function addToCart(id) {
+    const product = CATALOG.find((x) => x.id === id);
+    if (!product) return;
+    const found = cart.find((x) => x.id === id);
+    if (found) {
+      found.qty = Math.min(50, found.qty + 1);
+    } else {
+      cart.push({ id, qty: 1 });
+    }
+    saveCart();
+    updateCartUI();
+    renderCatalog();
+    notify(`${product.name} ditambahkan`);
+  }
+
+  function changeQty(id, delta) {
+    const found = cart.find((x) => x.id === id);
+    if (!found) return;
+    found.qty += delta;
+    if (found.qty < 1) {
+      cart = cart.filter((x) => x.id !== id);
+    } else if (found.qty > 50) {
+      found.qty = 50;
+    }
+    saveCart();
+    updateCartUI();
+    renderCatalog();
+  }
+
+  function clearCart() {
+    cart = [];
+    saveCart();
+    updateCartUI();
+    renderCatalog();
+    notify("Keranjang dikosongkan");
+  }
+
+  function updateCartUI() {
+    // Filter out any stale IDs no longer in CATALOG
+    cart = cart.filter((x) => CATALOG.some((p) => p.id === x.id));
+    const count = cart.reduce((sum, x) => sum + x.qty, 0);
+    const total = cart.reduce((sum, x) => {
+      const p = CATALOG.find((item) => item.id === x.id);
+      return sum + (p ? p.price * x.qty : 0);
+    }, 0);
+
+    document.querySelectorAll("[data-cart-count]").forEach((el) => {
+      el.textContent = count;
+    });
+
+    const floating = document.getElementById("floatingCart");
+    document.getElementById("floatingCartCount").textContent = `${count} item di keranjang`;
+    document.getElementById("floatingCartTotal").textContent = total ? money(total) : "Gratis";
+    floating.classList.toggle("show", count > 0);
+
+    const linesEl = document.getElementById("cartLines");
+    const clearBtn = document.getElementById("clearCartBtn");
+    const submitBtn = document.getElementById("checkoutSubmitBtn");
+
+    if (!cart.length) {
+      linesEl.innerHTML = `<p class="muted">Keranjang masih kosong. Pilih produk atau jasa di katalog terlebih dahulu.</p>`;
+      clearBtn.hidden = true;
+      submitBtn.disabled = true;
+    } else {
+      clearBtn.hidden = false;
+      submitBtn.disabled = false;
+      linesEl.innerHTML = cart
+        .map((x) => {
+          const p = CATALOG.find((item) => item.id === x.id);
+          const priceLabel = p.price ? `${money(p.price)} × ${x.qty}` : `Gratis × ${x.qty}`;
+          return `
+            <div class="cartLine">
+              <div>
+                <b>${esc(p.icon)} ${esc(p.name)}</b>
+                <small>${priceLabel}</small>
+              </div>
+              <div class="stepper">
+                <button type="button" onclick="Harkat.changeQty(${p.id}, -1)" aria-label="Kurangi">−</button>
+                <span>${x.qty}</span>
+                <button type="button" onclick="Harkat.changeQty(${p.id}, 1)" aria-label="Tambah">+</button>
+              </div>
+            </div>`;
+        })
+        .join("");
+    }
+    document.getElementById("total").textContent = total ? money(total) : "Rp0 (Gratis)";
+  }
+
+  async function submitOrder(event) {
+    event.preventDefault();
+    if (!cart.length) {
+      notify("Keranjang masih kosong.");
+      return;
+    }
+    const submitBtn = document.getElementById("checkoutSubmitBtn");
+    const origText = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Menyimpan pesanan...";
+
+    const payload = {
+      items: cart,
+      name: document.getElementById("buyer").value.trim(),
+      phone: document.getElementById("phone").value.trim(),
+      address: document.getElementById("address").value.trim(),
+      notes: document.getElementById("notes").value.trim(),
+      role,
+      area,
+    };
+
+    try {
+      let data;
+      if (STATIC_MODE) {
+        const digits = payload.phone.replace(/\D/g, "");
+        if (!payload.name || !payload.phone || !payload.address) {
+          notify("Nama, nomor WhatsApp, dan alamat wajib diisi.");
+          return;
+        }
+        if (digits.length < 9 || digits.length > 15) {
+          notify("Masukkan nomor WhatsApp yang valid (9–15 digit).");
+          return;
+        }
+        let total = 0;
+        const lines = payload.items
+          .map((row) => {
+            const p = CATALOG.find((x) => x.id === row.id);
+            if (!p) return null;
+            const qty = Math.max(1, Math.min(50, row.qty));
+            const subtotal = p.price * qty;
+            total += subtotal;
+            return { id: p.id, name: p.name, qty, unit: p.unit, price: p.price, subtotal };
+          })
+          .filter(Boolean);
+        const code = "HL-" + Math.random().toString(16).slice(2, 9).toUpperCase();
+        const created = nowLabel();
+        const orderObj = {
+          code,
+          name: payload.name,
+          phone: payload.phone,
+          address: payload.address,
+          items: lines,
+          total,
+          status: "Pesanan diterima",
+          created,
+          notes: payload.notes,
+          role: payload.role,
+          area: payload.area,
+        };
+        const existing = loadJSON(STORAGE_KEYS.staticOrders, []);
+        existing.unshift(orderObj);
+        localStorage.setItem(STORAGE_KEYS.staticOrders, JSON.stringify(existing.slice(0, 50)));
+        data = orderObj;
+      } else {
+        const res = await fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        data = await res.json();
+        if (!res.ok) {
+          notify(data.error || "Gagal membuat pesanan.");
+          return;
+        }
+      }
+      cart = [];
+      saveCart();
+      updateCartUI();
+      renderCatalog();
+      document.getElementById("checkout").reset();
+      closeSheet("cartModal");
+      notify(`Pesanan dibuat: ${data.code}`);
+      await openOrders();
+    } catch {
+      notify("Koneksi terganggu. Coba lagi.");
+    } finally {
+      submitBtn.disabled = cart.length === 0;
+      submitBtn.textContent = origText;
+    }
+  }
+
+  /* Orders */
+  function statusBadgeClass(status) {
+    if (status === "Diproses") return "statusBadge proses";
+    if (status === "Dalam perjalanan") return "statusBadge jalan";
+    if (status === "Selesai") return "statusBadge selesai";
+    if (status === "Dibatalkan") return "statusBadge batal";
+    return "statusBadge";
+  }
+
+  function nextStatusFor(status) {
+    if (status === "Pesanan diterima") return { label: "Proses pesanan", next: "Diproses" };
+    if (status === "Diproses") return { label: "Mulai antar / layanan", next: "Dalam perjalanan" };
+    if (status === "Dalam perjalanan") return { label: "Tandai selesai", next: "Selesai" };
+    return null;
+  }
+
+  async function refreshOrderCount() {
+    try {
+      if (STATIC_MODE) {
+        ordersCache = loadJSON(STORAGE_KEYS.staticOrders, []);
+      } else {
+        const res = await fetch("/api/orders");
+        if (!res.ok) return;
+        ordersCache = await res.json();
+      }
+      const statEl = document.getElementById("heroOrderStat");
+      if (statEl) {
+        statEl.textContent = `${ordersCache.length} riwayat pesanan`;
+      }
+    } catch {
+      // ignore offline preview error
+    }
+  }
+
+  function renderOrdersList() {
+    const container = document.getElementById("orderList");
+    const canManage = role === "Provider" || role === "Caregiver";
+
+    if (!ordersCache.length) {
+      container.innerHTML = `<p class="muted">Belum ada pesanan yang tercatat. Pesanan yang Anda buat akan muncul di sini.</p>`;
+      return;
+    }
+
+    container.innerHTML = ordersCache
+      .map((o) => {
+        const itemsHtml = (o.items || [])
+          .map((i) => `${esc(i.name)} × ${i.qty}`)
+          .join("<br>");
+
+        const step = canManage ? nextStatusFor(o.status) : null;
+        const canCancel = o.status === "Pesanan diterima";
+
+        let actionsHtml = "";
+        if (step) {
+          actionsHtml += `<button type="button" class="miniBtn" onclick="Harkat.updateOrderStatus('${esc(o.code)}', '${esc(step.next)}')">${esc(step.label)}</button>`;
+        }
+        if (canCancel) {
+          actionsHtml += `<button type="button" class="miniBtn danger" onclick="Harkat.updateOrderStatus('${esc(o.code)}', 'Dibatalkan')">Batalkan</button>`;
+        }
+
+        return `
+          <article class="order">
+            <div class="orderHead">
+              <b class="orderCode">${esc(o.code)}</b>
+              <span class="${statusBadgeClass(o.status)}">${esc(o.status)}</span>
+            </div>
+            <div class="orderMeta">
+              ${esc(o.created)} • ${esc(o.name)} (${esc(o.phone)})<br>
+              📍 ${esc(o.address)}${o.area ? ` • ${esc(o.area)}` : ""}
+              ${o.notes ? `<br>📝 Catatan: ${esc(o.notes)}` : ""}
+            </div>
+            <div class="orderItems">${itemsHtml}</div>
+            <div class="orderFoot">
+              <strong>${o.total ? money(o.total) : "Gratis"}</strong>
+              <div class="orderActions">${actionsHtml}</div>
+            </div>
+          </article>`;
+      })
+      .join("");
+  }
+
+  async function openOrders() {
+    openSheet("ordersModal");
+    const container = document.getElementById("orderList");
+    container.innerHTML = `<p class="muted">Memuat riwayat pesanan...</p>`;
+    await refreshOrderCount();
+    renderOrdersList();
+  }
+
+  async function updateOrderStatus(code, status) {
+    try {
+      if (STATIC_MODE) {
+        const existing = loadJSON(STORAGE_KEYS.staticOrders, []);
+        const found = existing.find((o) => o.code === code);
+        if (!found) {
+          notify("Pesanan tidak ditemukan.");
+          return;
+        }
+        found.status = status;
+        localStorage.setItem(STORAGE_KEYS.staticOrders, JSON.stringify(existing));
+      } else {
+        const res = await fetch(`/api/orders/${encodeURIComponent(code)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          notify(data.error || "Gagal memperbarui status.");
+          return;
+        }
+      }
+      notify(`Status ${code}: ${status}`);
+      await refreshOrderCount();
+      renderOrdersList();
+    } catch {
+      notify("Gagal menghubungi server.");
+    }
+  }
+
+  /* Checklist */
+  function renderChecklist() {
+    const wrap = document.getElementById("checklist");
+    const total = checklistItems.length;
+    const done = checklistItems.filter((x) => x.done).length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+
+    document.getElementById("progressLabel").textContent =
+      done === total && total > 0
+        ? `Semua ${total} rutinitas hari ini selesai!`
+        : `${done} dari ${total} rutinitas selesai`;
+    document.getElementById("progressPct").textContent = `${pct}%`;
+    document.getElementById("progressFill").style.width = `${pct}%`;
+    document.getElementById("heroCheckStat").textContent = `${done}/${total} rutinitas hari ini`;
+
+    if (!total) {
+      wrap.innerHTML = `<p class="muted">Belum ada rutinitas hari ini. Tambahkan aktivitas di bawah.</p>`;
+      return;
+    }
+
+    wrap.innerHTML = checklistItems
+      .map(
+        (x) => `
+          <div class="check ${x.done ? "done" : ""}">
+            <label class="checkMain">
+              <input type="checkbox" ${x.done ? "checked" : ""} onchange="Harkat.toggleCheck(${x.id}, this.checked)">
+              <span class="checkText">
+                <span>${esc(x.task)}</span>
+                <small class="slotPill">${esc(x.time_slot || "Harian")}</small>
+              </span>
+            </label>
+            <button type="button" class="delTask" onclick="Harkat.deleteCheck(${x.id})" aria-label="Hapus aktivitas ${esc(x.task)}">×</button>
+          </div>`
+      )
+      .join("");
+  }
+
+  async function loadChecks() {
+    try {
+      if (STATIC_MODE) {
+        checklistItems = loadStaticChecks();
+        renderChecklist();
+        return;
+      }
+      const res = await fetch("/api/checklist");
+      if (!res.ok) throw new Error();
+      checklistItems = await res.json();
+      renderChecklist();
+    } catch {
+      document.getElementById("checklist").innerHTML = `<p class="muted">Gagal memuat aktivitas harian.</p>`;
+    }
+  }
+
+  async function toggleCheck(id, done) {
+    const item = checklistItems.find((x) => x.id === id);
+    if (item) {
+      item.done = done ? 1 : 0;
+      renderChecklist();
+    }
+    if (STATIC_MODE) {
+      saveStaticChecks(checklistItems);
+      return;
+    }
+    try {
+      const res = await fetch(`/api/checklist/${id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ done }),
+      });
+      if (!res.ok) throw new Error();
+    } catch {
+      notify("Gagal menyimpan perubahan rutinitas.");
+      loadChecks();
+    }
+  }
+
+  async function addCheck(event) {
+    event.preventDefault();
+    const input = document.getElementById("newTaskInput");
+    const slot = document.getElementById("newTaskSlot").value;
+    const task = input.value.trim();
+    if (!task) return;
+
+    if (STATIC_MODE) {
+      const nextId = checklistItems.reduce((m, x) => Math.max(m, x.id), 0) + 1;
+      checklistItems.push({
+        id: nextId,
+        user: role,
+        task,
+        done: 0,
+        day: todayKey(),
+        time_slot: slot,
+      });
+      saveStaticChecks(checklistItems);
+      input.value = "";
+      renderChecklist();
+      notify("Rutinitas baru ditambahkan");
+      return;
+    }
+
+    try {
+      const res = await fetch("/api/checklist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ task, time_slot: slot, user: role }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        notify(data.error || "Gagal menambah rutinitas.");
+        return;
+      }
+      checklistItems.push(data);
+      input.value = "";
+      renderChecklist();
+      notify("Rutinitas baru ditambahkan");
+    } catch {
+      notify("Gagal menghubungi server.");
+    }
+  }
+
+  async function deleteCheck(id) {
+    if (STATIC_MODE) {
+      checklistItems = checklistItems.filter((x) => x.id !== id);
+      saveStaticChecks(checklistItems);
+      renderChecklist();
+      notify("Rutinitas dihapus");
+      return;
+    }
+    try {
+      const res = await fetch(`/api/checklist/${id}`, { method: "DELETE" });
+      if (!res.ok) throw new Error();
+      checklistItems = checklistItems.filter((x) => x.id !== id);
+      renderChecklist();
+      notify("Rutinitas dihapus");
+    } catch {
+      notify("Gagal menghapus rutinitas.");
+    }
+  }
+
+  /* Emergency Contact (Local Demo Storage) */
+  function loadSosContact() {
+    const contact = loadJSON(STORAGE_KEYS.sosContact, {
+      name: "Anak / Keluarga Utama (Demo)",
+      phone: "0812-0000-0000",
+    });
+    document.getElementById("sosFamilyName").textContent = contact.name;
+    document.getElementById("sosFamilyPhone").textContent = contact.phone;
+    document.getElementById("sosNameInput").value = contact.name;
+    document.getElementById("sosPhoneInput").value = contact.phone;
+  }
+
+  function saveSosContact(event) {
+    event.preventDefault();
+    const name = document.getElementById("sosNameInput").value.trim();
+    const phone = document.getElementById("sosPhoneInput").value.trim();
+    if (!name || !phone) {
+      notify("Isi nama dan nomor kontak keluarga.");
+      return;
+    }
+    localStorage.setItem(STORAGE_KEYS.sosContact, JSON.stringify({ name, phone }));
+    loadSosContact();
+    notify("Kontak keluarga darurat diperbarui");
+  }
+
+  /* Modals */
+  function openSheet(id) {
+    if (id === "cartModal") updateCartUI();
+    if (id === "areaModal") {
+      document.getElementById("areaInput").value = area;
+      document.querySelectorAll(".areaPresets button").forEach((btn) => {
+        btn.classList.toggle("active", btn.textContent === area);
+      });
+    }
+    if (id === "emergencyModal") loadSosContact();
+    const el = document.getElementById(id);
+    if (el) {
+      el.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+  }
+
+  function closeSheet(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove("open");
+    if (!document.querySelector(".shade.open")) {
+      document.body.style.overflow = "";
+    }
+  }
+
+  function outside(event, id) {
+    if (event.target.id === id) closeSheet(id);
+  }
+
+  function saveAreaForm(event) {
+    event.preventDefault();
+    const val = document.getElementById("areaInput").value.trim();
+    if (!val) return;
+    applyArea(val);
+    closeSheet("areaModal");
+    notify(`Wilayah layanan: ${area}`);
+  }
+
+  function pickAreaPreset(preset) {
+    applyArea(preset);
+    closeSheet("areaModal");
+    notify(`Wilayah layanan: ${area}`);
+  }
+
+  /* Keyboard Escape Support */
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      document.querySelectorAll(".shade.open").forEach((modal) => {
+        modal.classList.remove("open");
+      });
+      document.body.style.overflow = "";
+    }
+  });
+
+  /* Public API */
+  window.Harkat = {
+    jump,
+    toggleLargeText,
+    applyRole,
+    setFilter,
+    selectPillar,
+    clearPillarFilter,
+    renderCatalog,
+    resetCatalogFilters,
+    addToCart,
+    changeQty,
+    clearCart,
+    submitOrder,
+    openOrders,
+    updateOrderStatus,
+    toggleCheck,
+    addCheck,
+    deleteCheck,
+    saveSosContact,
+    openSheet,
+    closeSheet,
+    outside,
+    saveAreaForm,
+    pickAreaPreset,
+  };
+
+  /* Init */
+  if (STATIC_MODE) {
+    const tag = document.querySelector(".daily .tag");
+    if (tag) tag.textContent = "Tersimpan di Browser";
+    const disc = document.querySelector("#checkout .disclaimer");
+    if (disc) disc.textContent = "Mode demo statis (GitHub Pages): pesanan tersimpan di browser perangkat ini.";
+  }
+  applyLargeText(localStorage.getItem(STORAGE_KEYS.largeText) === "1");
+  applyRole(role, true);
+  applyArea(area);
+  updateCartUI();
+  renderCatalog();
+  loadChecks();
+  refreshOrderCount();
+  loadSosContact();
+})();

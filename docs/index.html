@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#075b59">
+  <meta name="description" content="HARKAT LANSIA 2.0 — Ekosistem layanan, belanja, pendampingan, dan rutinitas harian ramah lansia untuk keluarga Indonesia.">
+  <title>HARKAT LANSIA — Orang Tua Terawat, Keluarga Tenang</title>
+  <link rel="icon" type="image/svg+xml" href="./static/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./static/app.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">
+      <span class="brandmark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5A5.42 5.42 0 0 1 7.5 3c1.74 0 3.41.81 4.5 2.09A5.99 5.99 0 0 1 16.5 3 5.42 5.42 0 0 1 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+      </span>
+      <span>
+        <b>HARKAT <i>LANSIA</i></b>
+        <small>Orang Tua Terawat, Keluarga Tenang</small>
+      </span>
+    </a>
+
+    <nav class="desktopNav" aria-label="Navigasi utama">
+      <button type="button" class="active" data-nav="home" onclick="window.scrollTo({top:0,behavior:'smooth'})">Beranda</button>
+      <button type="button" data-nav="catalog" onclick="Harkat.jump('catalog','catalog')">Layanan</button>
+      <button type="button" data-nav="daily" onclick="Harkat.jump('daily','daily')">Aktivitas</button>
+      <button type="button" data-nav="orders" onclick="Harkat.openOrders()">Pesanan</button>
+    </nav>
+
+    <div class="topActions">
+      <button type="button" id="textScaleBtn" class="iconPill" onclick="Harkat.toggleLargeText()" aria-pressed="false" title="Ubah ukuran huruf ramah lansia">
+        <span>A+</span>
+      </button>
+      <button type="button" class="iconPill cartDesktopBtn" onclick="Harkat.openSheet('cartModal')" aria-label="Buka keranjang">
+        <span>🛒</span>
+        <span class="badgeCount" data-cart-count>0</span>
+      </button>
+      <button type="button" class="iconPill" onclick="Harkat.openSheet('roleModal')" aria-label="Pilih peran mode demo">
+        <span>👤</span>
+        <span id="roleName">Keluarga</span>
+        <span aria-hidden="true">▾</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="roleStrip" role="status" aria-live="polite">
+      <div class="roleStripText">
+        <span class="roleBadge" id="roleStripBadge">👨‍👩‍👧 Keluarga</span>
+        <span id="roleStripTip">Anda dapat menambahkan aktivitas harian baru dan memantau riwayat pesanan keluarga.</span>
+      </div>
+      <button type="button" onclick="Harkat.openSheet('roleModal')">Ganti peran</button>
+    </div>
+
+    <section class="welcome">
+      <div>
+        <span class="eyebrow" id="greeting">SELAMAT DATANG • MODE KELUARGA</span>
+        <h1 id="heroTitle">Merawat orang tua,<br><em>lebih mudah bersama.</em></h1>
+        <p id="heroSub">Pesan kebutuhan, jadwalkan pendamping, dan pantau rutinitas orang tua dari satu tempat.</p>
+        <div class="heroStats">
+          <span class="statChip">📋 <span id="heroCheckStat">Memuat rutinitas...</span></span>
+          <span class="statChip">🧾 <span id="heroOrderStat">0 riwayat pesanan</span></span>
+        </div>
+      </div>
+      <div class="welcomeArt" aria-hidden="true">
+        👵🏻
+        <span>💚</span>
+      </div>
+    </section>
+
+    <div class="location">
+      <span class="locationIcon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+          <circle cx="12" cy="10" r="3"/>
+        </svg>
+      </span>
+      <div>
+        <small>WILAYAH LAYANAN DEMO</small>
+        <b id="area">Yogyakarta &amp; Sekitarnya</b>
+      </div>
+      <button type="button" class="linkBtn" onclick="Harkat.openSheet('areaModal')">Ubah ▾</button>
+    </div>
+
+    <section class="section">
+      <div class="sectionTitle">
+        <div>
+          <span class="eyebrow">AKSES CEPAT</span>
+          <h2>Ada yang bisa kami bantu hari ini?</h2>
+        </div>
+      </div>
+      <div class="serviceGrid">
+        <button type="button" onclick="Harkat.setFilter('Belanja');Harkat.jump('catalog','catalog')">
+          <span class="tile teal" aria-hidden="true">🛍️</span>
+          <b>Belanja</b>
+          <small>Kebutuhan harian lansia</small>
+        </button>
+        <button type="button" onclick="Harkat.setFilter('Jasa');Harkat.jump('catalog','catalog')">
+          <span class="tile orange" aria-hidden="true">🤝</span>
+          <b>Pesan Jasa</b>
+          <small>Pendamping &amp; perawatan</small>
+        </button>
+        <button type="button" onclick="Harkat.jump('daily','daily')">
+          <span class="tile blue" aria-hidden="true">📋</span>
+          <b>Aktivitas</b>
+          <small>Checklist rutinitas</small>
+        </button>
+        <button type="button" class="emergencyCard" onclick="Harkat.openSheet('emergencyModal')">
+          <span class="tile red" aria-hidden="true">🆘</span>
+          <b>Darurat</b>
+          <small>Info &amp; kontak keluarga</small>
+        </button>
+      </div>
+    </section>
+
+    <section class="section" id="pillarsSection">
+      <div class="sectionTitle">
+        <div>
+          <span class="eyebrow">EKOSISTEM TERPADU</span>
+          <h2>6 Pilar Layanan Harkat</h2>
+        </div>
+        <button type="button" id="resetPillarBtn" class="linkBtn" hidden onclick="Harkat.clearPillarFilter()">Tampilkan semua</button>
+      </div>
+      <div class="pillarGrid" id="pillars">
+        
+        <button type="button" class="pillar" data-pillar="Health" onclick="Harkat.selectPillar('Health')">
+          <span class="pillarIcon" aria-hidden="true">💚</span>
+          <div>
+            <b>Kesehatan</b>
+            <small>Pantau kesehatan, obat, dan jadwal kontrol.</small>
+          </div>
+        </button>
+        
+        <button type="button" class="pillar" data-pillar="Care" onclick="Harkat.selectPillar('Care')">
+          <span class="pillarIcon" aria-hidden="true">🏡</span>
+          <div>
+            <b>Perawatan</b>
+            <small>Pendampingan harian dan bantuan perawatan.</small>
+          </div>
+        </button>
+        
+        <button type="button" class="pillar" data-pillar="Wellbeing" onclick="Harkat.selectPillar('Wellbeing')">
+          <span class="pillarIcon" aria-hidden="true">🌼</span>
+          <div>
+            <b>Kebugaran &amp; Sosial</b>
+            <small>Aktivitas ringan, senam, dan interaksi sosial.</small>
+          </div>
+        </button>
+        
+        <button type="button" class="pillar" data-pillar="Finance" onclick="Harkat.selectPillar('Finance')">
+          <span class="pillarIcon" aria-hidden="true">🛡️</span>
+          <div>
+            <b>Keuangan &amp; Perlindungan</b>
+            <small>Panduan jaminan, bantuan, dan perlindungan.</small>
+          </div>
+        </button>
+        
+        <button type="button" class="pillar" data-pillar="Daily Life" onclick="Harkat.selectPillar('Daily Life')">
+          <span class="pillarIcon" aria-hidden="true">🛒</span>
+          <div>
+            <b>Kehidupan Sehari-hari</b>
+            <small>Belanja kebutuhan pokok, antar, dan harian.</small>
+          </div>
+        </button>
+        
+        <button type="button" class="pillar" data-pillar="Family" onclick="Harkat.selectPillar('Family')">
+          <span class="pillarIcon" aria-hidden="true">👨‍👩‍👧</span>
+          <div>
+            <b>Keluarga &amp; Komunitas</b>
+            <small>Keterlibatan aktif keluarga dan komunitas.</small>
+          </div>
+        </button>
+        
+      </div>
+    </section>
+
+    <section class="section" id="catalog">
+      <div class="sectionTitle">
+        <div>
+          <span class="eyebrow">MARKETPLACE HARKAT</span>
+          <h2>Produk &amp; Layanan Pilihan</h2>
+        </div>
+        <button type="button" class="linkBtn" onclick="Harkat.openSheet('cartModal')">
+          🛒 Keranjang (<span data-cart-count>0</span>)
+        </button>
+      </div>
+
+      <div class="search">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/>
+          <path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input id="search" type="search" placeholder="Cari kebutuhan pokok, pendamping, senam, obat..." oninput="Harkat.renderCatalog()" aria-label="Cari produk atau jasa">
+        <button type="button" id="clearSearchBtn" class="clearSearch" onclick="document.getElementById('search').value='';Harkat.renderCatalog();" aria-label="Hapus pencarian">×</button>
+      </div>
+
+      <div class="filterRow">
+        <div class="filters">
+          <button type="button" class="filter active" data-group="Semua" onclick="Harkat.setFilter('Semua', this)">Semua</button>
+          <button type="button" class="filter" data-group="Belanja" onclick="Harkat.setFilter('Belanja', this)">Belanja</button>
+          <button type="button" class="filter" data-group="Jasa" onclick="Harkat.setFilter('Jasa', this)">Jasa</button>
+          <button type="button" class="filter" data-group="Gratis" onclick="Harkat.setFilter('Gratis', this)">Gratis</button>
+          <span id="activePillarChip"></span>
+        </div>
+        <span class="resultCount" id="resultCount"></span>
+      </div>
+
+      <div class="catalog" id="catalogList"></div>
+    </section>
+
+    <section class="section daily" id="daily">
+      <div class="sectionTitle">
+        <div>
+          <span class="eyebrow">CARE ASSISTANT</span>
+          <h2>Rutinitas Hari Ini</h2>
+        </div>
+        <span class="tag">Tersimpan di SQLite</span>
+      </div>
+      <p class="muted">Bantu lansia dan keluarga memantau aktivitas sederhana setiap hari. Fitur ini bersifat pengingat dan bukan pengganti saran tenaga kesehatan.</p>
+
+      <div class="progressWrap">
+        <div class="progressMeta">
+          <span id="progressLabel">Memuat progres...</span>
+          <span id="progressPct">0%</span>
+        </div>
+        <div class="progressBar" role="progressbar" aria-label="Progres rutinitas harian">
+          <div class="progressFill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div id="checklist" class="checks">Memuat aktivitas...</div>
+
+      <form class="addTaskForm" onsubmit="Harkat.addCheck(event)">
+        <input id="newTaskInput" type="text" maxlength="120" placeholder="Tambah rutinitas baru (mis. Cek tekanan darah)..." required aria-label="Nama rutinitas baru">
+        <select id="newTaskSlot" aria-label="Waktu pelaksanaan">
+          <option value="Pagi">Pagi</option>
+          <option value="Siang">Siang</option>
+          <option value="Sore">Sore</option>
+          <option value="Malam">Malam</option>
+          <option value="Fleksibel">Fleksibel</option>
+        </select>
+        <button type="submit">+ Tambah</button>
+      </form>
+    </section>
+
+    <section class="section ecosystem">
+      <span class="eyebrow">TERHUBUNG DALAM SATU EKOSISTEM</span>
+      <h2>Keluarga tidak berjalan sendiri.</h2>
+      <p>Lansia, keluarga, caregiver, tenaga kesehatan, apotek, komunitas, pemerintah daerah, dan perguruan tinggi dapat saling terhubung untuk menghadirkan perawatan yang bermartabat melalui HARKAT LANSIA.</p>
+      <div class="nodes">
+        <span>👵 Lansia</span>
+        <span>👨‍👩‍👧 Keluarga</span>
+        <span>🧑‍⚕️ Caregiver</span>
+        <span>🏥 Klinik</span>
+        <span>🏪 Apotek</span>
+        <span>🏛️ Komunitas</span>
+      </div>
+    </section>
+
+    <footer class="footerNote">
+      <strong>Catatan Prototipe (MVP):</strong> Aplikasi ini adalah simulasi antarmuka dan alur layanan. Belum terhubung dengan pembayaran nyata, WhatsApp otomatis, layanan medis klinis, maupun pusat tanggap darurat.
+    </footer>
+  </main>
+
+  <!-- Floating Cart Summary Bar -->
+  <div class="floatingCart" id="floatingCart" role="region" aria-label="Ringkasan keranjang">
+    <div class="floatingCartInfo">
+      <small id="floatingCartCount">0 item di keranjang</small>
+      <b id="floatingCartTotal">Rp0</b>
+    </div>
+    <button type="button" onclick="Harkat.openSheet('cartModal')">Lihat Keranjang →</button>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom" aria-label="Navigasi bawah">
+    <button type="button" class="navitem selected" data-nav="home" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+      <small>Beranda</small>
+    </button>
+    <button type="button" class="navitem" data-nav="catalog" onclick="Harkat.jump('catalog','catalog')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+        <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+        <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+      </svg>
+      <small>Layanan</small>
+    </button>
+    <button type="button" class="navitem" data-nav="daily" onclick="Harkat.jump('daily','daily')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 11l3 3L22 4"/>
+        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+      </svg>
+      <small>Aktivitas</small>
+    </button>
+    <button type="button" class="navitem" data-nav="orders" onclick="Harkat.openOrders()">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="8" y1="13" x2="16" y2="13"/>
+        <line x1="8" y1="17" x2="13" y2="17"/>
+      </svg>
+      <small>Pesanan</small>
+    </button>
+    <button type="button" class="navitem" data-nav="role" onclick="Harkat.openSheet('roleModal')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+      <small>Peran</small>
+    </button>
+  </nav>
+
+  <!-- Cart & Checkout Modal -->
+  <div class="shade" id="cartModal" role="dialog" aria-modal="true" aria-labelledby="cartModalTitle" onclick="Harkat.outside(event,'cartModal')">
+    <div class="sheet">
+      <div class="sheetHead">
+        <h2 id="cartModalTitle">Keranjang &amp; Pemesanan</h2>
+        <button type="button" class="closeBtn" onclick="Harkat.closeSheet('cartModal')" aria-label="Tutup">×</button>
+      </div>
+      <div id="cartLines"></div>
+      <button type="button" id="clearCartBtn" class="ctaSecondary" hidden onclick="Harkat.clearCart()">Kosongkan keranjang</button>
+      <div class="total">
+        <span>Total Estimasi</span>
+        <b id="total">Rp0</b>
+      </div>
+      <form id="checkout" class="sheetForm" onsubmit="Harkat.submitOrder(event)">
+        <label>
+          Nama pemesan / keluarga
+          <input id="buyer" required maxlength="100" placeholder="Contoh: Ibu Siti / Budi Santoso">
+        </label>
+        <label>
+          Nomor WhatsApp aktif
+          <input id="phone" type="tel" required maxlength="30" placeholder="Contoh: 081234567890">
+        </label>
+        <label>
+          Alamat pengiriman / layanan
+          <textarea id="address" required maxlength="300" placeholder="Alamat lengkap beserta patokan rumah"></textarea>
+        </label>
+        <label>
+          Catatan tambahan (opsional)
+          <input id="notes" maxlength="300" placeholder="Contoh: Antar jam 09.00, makanan tanpa pedas">
+        </label>
+        <button id="checkoutSubmitBtn" class="cta" type="submit">Buat Pesanan</button>
+        <small class="disclaimer">Mode demo: pesanan tersimpan di SQLite lokal tanpa pembayaran online.</small>
+      </form>
+    </div>
+  </div>
+
+  <!-- Orders History Modal -->
+  <div class="shade" id="ordersModal" role="dialog" aria-modal="true" aria-labelledby="ordersModalTitle" onclick="Harkat.outside(event,'ordersModal')">
+    <div class="sheet">
+      <div class="sheetHead">
+        <h2 id="ordersModalTitle">Riwayat Pesanan</h2>
+        <button type="button" class="closeBtn" onclick="Harkat.closeSheet('ordersModal')" aria-label="Tutup">×</button>
+      </div>
+      <div id="orderList"></div>
+    </div>
+  </div>
+
+  <!-- Role Switcher Modal -->
+  <div class="shade" id="roleModal" role="dialog" aria-modal="true" aria-labelledby="roleModalTitle" onclick="Harkat.outside(event,'roleModal')">
+    <div class="sheet">
+      <div class="sheetHead">
+        <h2 id="roleModalTitle">Pilih Peran (Mode Demo)</h2>
+        <button type="button" class="closeBtn" onclick="Harkat.closeSheet('roleModal')" aria-label="Tutup">×</button>
+      </div>
+      <p class="muted">Simulasi tampilan dan peran pengguna dalam ekosistem HARKAT LANSIA:</p>
+      <div class="roleGrid">
+        <button type="button" class="roleOption" data-role="Lansia" onclick="Harkat.applyRole('Lansia');Harkat.closeSheet('roleModal')">
+          <span class="roleOptionIcon">👵</span>
+          <div>
+            <b>Lansia</b>
+            <small>Fokus pada kenyamanan baca, rutinitas harian, dan akses cepat bantuan.</small>
+          </div>
+        </button>
+        <button type="button" class="roleOption" data-role="Keluarga" onclick="Harkat.applyRole('Keluarga');Harkat.closeSheet('roleModal')">
+          <span class="roleOptionIcon">👨‍👩‍👧</span>
+          <div>
+            <b>Keluarga</b>
+            <small>Pesan produk &amp; pendamping, kelola rutinitas, serta pantau riwayat pesanan.</small>
+          </div>
+        </button>
+        <button type="button" class="roleOption" data-role="Caregiver" onclick="Harkat.applyRole('Caregiver');Harkat.closeSheet('roleModal')">
+          <span class="roleOptionIcon">🧑‍⚕️</span>
+          <div>
+            <b>Caregiver</b>
+            <small>Catat pendampingan harian dan perbarui progres layanan untuk keluarga.</small>
+          </div>
+        </button>
+        <button type="button" class="roleOption" data-role="Provider" onclick="Harkat.applyRole('Provider');Harkat.closeSheet('roleModal')">
+          <span class="roleOptionIcon">🏥</span>
+          <div>
+            <b>Provider / Mitra</b>
+            <small>Proses pesanan masuk dan ubah status layanan (Diproses → Dalam perjalanan → Selesai).</small>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Service Area Modal -->
+  <div class="shade" id="areaModal" role="dialog" aria-modal="true" aria-labelledby="areaModalTitle" onclick="Harkat.outside(event,'areaModal')">
+    <div class="sheet">
+      <div class="sheetHead">
+        <h2 id="areaModalTitle">Pilih Wilayah Layanan</h2>
+        <button type="button" class="closeBtn" onclick="Harkat.closeSheet('areaModal')" aria-label="Tutup">×</button>
+      </div>
+      <p class="muted">Pilih wilayah layanan demo atau masukkan kota/kecamatan keluarga Anda:</p>
+      <div class="areaPresets">
+        <button type="button" onclick="Harkat.pickAreaPreset('Yogyakarta & Sekitarnya')">Yogyakarta &amp; Sekitarnya</button>
+        <button type="button" onclick="Harkat.pickAreaPreset('Sleman, DIY')">Sleman, DIY</button>
+        <button type="button" onclick="Harkat.pickAreaPreset('Bantul, DIY')">Bantul, DIY</button>
+        <button type="button" onclick="Harkat.pickAreaPreset('Jakarta Selatan')">Jakarta Selatan</button>
+        <button type="button" onclick="Harkat.pickAreaPreset('Bandung')">Bandung</button>
+        <button type="button" onclick="Harkat.pickAreaPreset('Surabaya')">Surabaya</button>
+      </div>
+      <form class="sheetForm" onsubmit="Harkat.saveAreaForm(event)">
+        <label>
+          Wilayah lainnya
+          <input id="areaInput" required maxlength="100" placeholder="Masukkan kecamatan / kota">
+        </label>
+        <button class="cta" type="submit">Simpan Wilayah</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Emergency Modal -->
+  <div class="shade" id="emergencyModal" role="dialog" aria-modal="true" aria-labelledby="emergencyModalTitle" onclick="Harkat.outside(event,'emergencyModal')">
+    <div class="sheet">
+      <div class="sheetHead">
+        <h2 id="emergencyModalTitle">🆘 Bantuan Darurat (Demo)</h2>
+        <button type="button" class="closeBtn" onclick="Harkat.closeSheet('emergencyModal')" aria-label="Tutup">×</button>
+      </div>
+      <div class="sosAlert">
+        <strong>Peringatan Keselamatan:</strong> Ini adalah aplikasi prototipe. Tombol di halaman ini <strong>tidak menghubungi layanan darurat secara otomatis</strong>. Pada kondisi gawat darurat nyata, segera telepon langsung nomor darurat atau bawa ke IGD terdekat.
+      </div>
+      <div class="sosCard">
+        <div>
+          <b id="sosFamilyName">Anak / Keluarga Utama (Demo)</b>
+          <small>Kontak darurat keluarga tersimpan di perangkat ini</small>
+        </div>
+        <span class="sosNum" id="sosFamilyPhone">0812-0000-0000</span>
+      </div>
+      <div class="sosCard">
+        <div>
+          <b>Layanan Darurat Nasional</b>
+          <small>Panggilan darurat terpadu Indonesia</small>
+        </div>
+        <span class="sosNum">112</span>
+      </div>
+      <div class="sosCard">
+        <div>
+          <b>Ambulans / Kegawatdaruratan Medis</b>
+          <small>Public Safety Center (PSC) Kemenkes</small>
+        </div>
+        <span class="sosNum">119</span>
+      </div>
+      <form class="sheetForm" onsubmit="Harkat.saveSosContact(event)">
+        <label>
+          Nama kontak keluarga darurat
+          <input id="sosNameInput" required maxlength="80" placeholder="Nama anggota keluarga">
+        </label>
+        <label>
+          Nomor telepon keluarga darurat
+          <input id="sosPhoneInput" type="tel" required maxlength="30" placeholder="08xxxxxxxxxx">
+        </label>
+        <button class="cta" type="submit">Simpan Kontak Keluarga</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    window.HARKAT_STATIC_MODE = true;
+    window.HARKAT_CATALOG = [{"badge": "Populer", "desc": "Beras rendah glikemik, oatmeal, minyak sehat, dan kebutuhan pokok pilihan untuk keluarga.", "group": "Belanja", "icon": "\ud83e\uddfa", "id": 1, "name": "Paket Sembako Sehat", "pillar": "Daily Life", "price": 85000, "unit": "paket"}, {"badge": "Rendah Garam", "desc": "Pilihan makanan harian bertekstur lembut, bergizi seimbang, dan praktis.", "group": "Belanja", "icon": "\ud83e\udd63", "id": 2, "name": "Menu Sehat Lansia", "pillar": "Health", "price": 28000, "unit": "porsi"}, {"badge": "Harian", "desc": "Daya serap tinggi dan lembut di kulit untuk kebutuhan perawatan sehari-hari.", "group": "Belanja", "icon": "\ud83e\ude72", "id": 3, "name": "Popok Dewasa Nyaman", "pillar": "Care", "price": 65000, "unit": "pak"}, {"badge": "Anti Selip", "desc": "Alat bantu mobilitas ringan dengan pegangan nyaman dan ujung karet stabil.", "group": "Belanja", "icon": "\ud83e\uddaf", "id": 4, "name": "Tongkat Jalan Ergonomis", "pillar": "Care", "price": 120000, "unit": "buah"}, {"badge": "Favorit", "desc": "Pendampingan aktivitas harian di rumah dengan penuh empati dan kesabaran.", "group": "Jasa", "icon": "\ud83e\udd1d", "id": 5, "name": "Pendamping Lansia", "pillar": "Care", "price": 75000, "unit": "jam"}, {"badge": "Terjadwal", "desc": "Transportasi ramah lansia untuk kunjungan kontrol rutin ke klinik atau rumah sakit.", "group": "Jasa", "icon": "\ud83d\ude97", "id": 6, "name": "Antar Jemput Klinik", "pillar": "Care", "price": 50000, "unit": "perjalanan"}, {"badge": "Home Care", "desc": "Kunjungan mitra perawatan ke rumah untuk cek tanda vital dan dukungan pemulihan.", "group": "Jasa", "icon": "\ud83c\udfe0", "id": 7, "name": "Kunjungan Perawatan Rumah", "pillar": "Health", "price": 100000, "unit": "kunjungan"}, {"badge": "Sosial", "desc": "Teman berbincang, membaca, dan aktivitas ringan untuk menjaga kesehatan mental.", "group": "Jasa", "icon": "\u2615", "id": 8, "name": "Teman Aktivitas \u0026 Bincang", "pillar": "Wellbeing", "price": 40000, "unit": "jam"}, {"badge": "Gratis", "desc": "Aktivitas kebugaran bersama komunitas sekitar; jadwal mengikuti wilayah layanan.", "group": "Jasa", "icon": "\ud83e\uddd8", "id": 9, "name": "Senam Lansia Komunitas", "pillar": "Wellbeing", "price": 0, "unit": "sesi"}, {"badge": "Gratis", "desc": "Sesi informasi, berbagi pengalaman, dan panduan perencanaan perawatan keluarga.", "group": "Jasa", "icon": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67", "id": 10, "name": "Konsultasi Keluarga", "pillar": "Family", "price": 0, "unit": "sesi"}, {"badge": "Gratis", "desc": "Panduan administrasi BPJS, perlindungan finansial, dan akses program bantuan lansia.", "group": "Jasa", "icon": "\ud83d\udee1\ufe0f", "id": 11, "name": "Pendampingan Info Jaminan \u0026 Bantuan", "pillar": "Finance", "price": 0, "unit": "sesi"}, {"badge": "Praktis", "desc": "Wadah obat berlabel besar (Pagi\u2013Malam) agar jadwal minum obat lebih mudah dipantau.", "group": "Belanja", "icon": "\ud83d\udc8a", "id": 12, "name": "Kotak Pengingat Obat 7 Hari", "pillar": "Health", "price": 35000, "unit": "buah"}];
+  </script>
+  <script src="./static/app.js"></script>
+</body>
+</html>
