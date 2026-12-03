@@ -36,10 +36,6 @@ class HarkatLansiaTestCase(unittest.TestCase):
         self.assertIn("7 TOMBOL UTAMA MUDAH DIGUNAKAN", body)
         self.assertIn("MENJAGA MEREKA YANG DAHULU MENJAGA KITA", body)
 
-        poster = self.client.get("/poster")
-        self.assertEqual(poster.status_code, 200)
-        self.assertIn("6 PILAR LAYANAN", poster.get_data(as_text=True))
-
     def test_catalog_covers_all_six_pillars(self):
         res = self.client.get("/api/catalog")
         self.assertEqual(res.status_code, 200)

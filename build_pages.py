@@ -41,30 +41,18 @@ def build():
         assert resp.status_code == 200, f"Unexpected status {resp.status_code}"
         html = resp.get_data(as_text=True)
 
-        poster_resp = client.get("/poster")
-        assert poster_resp.status_code == 200, f"Unexpected poster status {poster_resp.status_code}"
-        poster_html = poster_resp.get_data(as_text=True)
-
     # Make asset links relative for GitHub Pages subpath hosting
     html = html.replace('href="/static/', 'href="./static/')
     html = html.replace('src="/static/', 'src="./static/')
-    html = html.replace('href="/poster"', 'href="./poster.html"')
     html = html.replace(
         "window.HARKAT_CATALOG =",
         "window.HARKAT_STATIC_MODE = true;\n    window.HARKAT_CATALOG =",
     )
 
-    poster_html = poster_html.replace('href="/static/', 'href="./static/')
-    poster_html = poster_html.replace('src="/static/', 'src="./static/')
-    poster_html = poster_html.replace('href="/"', 'href="./"')
-
     assert 'href="/static/' not in html and 'src="/static/' not in html
 
     with open(os.path.join(DOCS_DIR, "index.html"), "w", encoding="utf-8") as f:
         f.write(html)
-
-    with open(os.path.join(DOCS_DIR, "poster.html"), "w", encoding="utf-8") as f:
-        f.write(poster_html)
 
     with open(os.path.join(DOCS_DIR, ".nojekyll"), "w", encoding="utf-8") as f:
         f.write("")

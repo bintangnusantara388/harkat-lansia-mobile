@@ -158,22 +158,16 @@ main { max-width: 1240px; margin: 0 auto; padding: 14px 16px 0; display: grid; g
   max-width: 700px;
 }
 .familyIllustration {
-  width: 184px;
-  padding: 8px 8px 10px;
+  width: 175px;
+  padding: 14px 12px;
   border-radius: 16px;
-  background: linear-gradient(145deg, #f0f9f4, #f4f9fc);
+  background: linear-gradient(145deg, #e7f5ee, #f3f8fb);
   border: 1px solid #d2e4ea;
   text-align: center;
 }
-.heroFamilyImg {
-  width: 100%;
-  height: 112px;
-  object-fit: cover;
-  object-position: center 15%;
-  border-radius: 11px;
-  display: block;
-}
-.familyIllustration small { display: block; margin-top: 6px; font-size: 0.7rem; font-weight: 700; color: var(--teal-dark); }
+.peoplePair { font-size: 2.1rem; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.peoplePair span { font-size: 1.2rem; }
+.familyIllustration small { display: block; margin-top: 5px; font-size: 0.72rem; font-weight: 700; color: var(--teal-dark); }
 
 /* Lansia Mode Big Dock */
 .lansiaDock {
