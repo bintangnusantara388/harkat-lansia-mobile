@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#075b59">
+  <title>Panel Admin — HARKAT LANSIA 2.0</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/admin.css">
+</head>
+<body>
+{% if not is_admin %}
+  <div class="loginWrap">
+    <div class="loginCard">
+      <a class="brandRow" href="/">
+        <span class="brandMark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5A5.42 5.42 0 0 1 7.5 3c1.74 0 3.41.81 4.5 2.09A5.99 5.99 0 0 1 16.5 3 5.42 5.42 0 0 1 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </span>
+        <span>
+          <b>HARKAT <i>LANSIA</i></b>
+          <small>Panel Administrasi</small>
+        </span>
+      </a>
+
+      <h1>Masuk Admin</h1>
+      <p>Kelola pesanan masuk, katalog produk &amp; jasa, serta pantau rutinitas harian lansia.</p>
+
+      {% if is_default_password %}
+      <div class="demoBanner">
+        <strong>Mode Demo:</strong> Password bawaan adalah <code>admin123</code>. Untuk keamanan produksi di Vercel, tambahkan environment variable <code>ADMIN_PASSWORD</code> dan <code>SECRET_KEY</code>.
+      </div>
+      {% endif %}
+
+      <form onsubmit="AdminApp.handleLogin(event)">
+        <label class="field">
+          <span>Password Admin</span>
+          <div class="pwdRow">
+            <input id="adminPwd" type="password" required autocomplete="current-password" placeholder="Masukkan password admin">
+            <button type="button" id="togglePwdBtn" class="btnSecondary" onclick="AdminApp.togglePwd()">Lihat</button>
+          </div>
+        </label>
+        <button type="submit" class="btn full">Masuk ke Dashboard</button>
+        <div id="loginErr" class="errMsg" role="alert"></div>
+      </form>
+
+      <a class="backLink" href="/">← Kembali ke Aplikasi Utama</a>
+    </div>
+  </div>
+{% else %}
+  <header class="adminTop">
+    <div style="display:flex;align-items:center;gap:12px">
+      <a class="brandRow" href="/admin">
+        <span class="brandMark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5A5.42 5.42 0 0 1 7.5 3c1.74 0 3.41.81 4.5 2.09A5.99 5.99 0 0 1 16.5 3 5.42 5.42 0 0 1 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </span>
+        <span>
+          <b>HARKAT <i>LANSIA</i></b>
+          <small>Admin Dashboard</small>
+        </span>
+      </a>
+      <span class="adminTag">ADMIN</span>
+    </div>
+
+    <div class="topRight">
+      <button type="button" class="btnSecondary" onclick="AdminApp.refreshAll()">↻ Muat Ulang</button>
+      <a class="btnSecondary" href="/">← Lihat Aplikasi</a>
+      <button type="button" class="btnDanger" onclick="AdminApp.logout()">Keluar</button>
+    </div>
+  </header>
+
+  <main class="adminMain">
+    {% if is_default_password %}
+    <div class="noticeBar">
+      <strong>Pengingat Keamanan:</strong> Password admin masih menggunakan default demo (<code>admin123</code>). Ubah melalui environment variable <code>ADMIN_PASSWORD</code> sebelum pemakaian nyata.
+    </div>
+    {% endif %}
+
+    <div id="vercelNotice" class="noticeBar" hidden>
+      <strong>Info Vercel Serverless:</strong> SQLite pada Vercel disimpan sementara di <code>/tmp/harkat.db</code> (dapat ter-reset saat cold start). Untuk penyimpanan permanen, hubungkan database cloud.
+    </div>
+
+    <section class="kpiGrid" aria-label="Ringkasan statistik">
+      <article class="kpi">
+        <small>Total Pesanan</small>
+        <strong id="kpiOrders">0</strong>
+        <span id="kpiOrdersSub">0 aktif • 0 selesai</span>
+      </article>
+      <article class="kpi">
+        <small>Estimasi Omzet</small>
+        <strong id="kpiRevenue">Rp0</strong>
+        <span>Tidak termasuk pesanan dibatalkan</span>
+      </article>
+      <article class="kpi">
+        <small>Katalog Aktif</small>
+        <strong id="kpiCatalog">0 / 0</strong>
+        <span>Produk &amp; jasa tampil di aplikasi</span>
+      </article>
+      <article class="kpi">
+        <small>Rutinitas Hari Ini</small>
+        <strong id="kpiChecks">0%</strong>
+        <span id="kpiChecksSub">0 dari 0 selesai hari ini</span>
+      </article>
+    </section>
+
+    <div class="tabs" role="tablist">
+      <button type="button" class="tabBtn active" data-tab="orders" onclick="AdminApp.switchTab('orders')">📦 Kelola Pesanan</button>
+      <button type="button" class="tabBtn" data-tab="catalog" onclick="AdminApp.switchTab('catalog')">🛍️ Kelola Katalog</button>
+      <button type="button" class="tabBtn" data-tab="checks" onclick="AdminApp.switchTab('checks')">📋 Rutinitas Lansia</button>
+    </div>
+
+    <!-- Orders Panel -->
+    <section class="panel active" id="panel-orders">
+      <div class="toolbar">
+        <div class="toolbarLeft">
+          <input id="orderSearch" class="searchInput" type="search" placeholder="Cari kode, nama, WhatsApp, alamat..." oninput="AdminApp.loadOrders()">
+          <select id="orderStatusFilter" class="filterSelect" onchange="AdminApp.loadOrders()" aria-label="Filter status pesanan">
+            <option value="">Semua Status</option>
+            {% for st in statuses %}
+            <option value="{{ st }}">{{ st }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <a class="btn" href="/api/admin/orders/export.csv">⬇ Ekspor CSV</a>
+      </div>
+      <div id="adminOrderList" class="orderList">Memuat pesanan...</div>
+    </section>
+
+    <!-- Catalog Panel -->
+    <section class="panel" id="panel-catalog">
+      <div class="toolbar">
+        <div class="toolbarLeft">
+          <input id="catalogSearch" class="searchInput" type="search" placeholder="Cari produk atau jasa..." oninput="AdminApp.renderCatalog()">
+        </div>
+        <button type="button" class="btn" onclick="AdminApp.openCatalogModal()">+ Tambah Layanan</button>
+      </div>
+      <div id="adminCatalogGrid" class="catalogGrid">Memuat katalog...</div>
+    </section>
+
+    <!-- Checklist Panel -->
+    <section class="panel" id="panel-checks">
+      <div class="checkCard">
+        <h2 style="margin-top:0;font-size:1.15rem">Daftar Rutinitas Hari Ini</h2>
+        <div id="adminCheckList">Memuat rutinitas...</div>
+        <form class="addRow" onsubmit="AdminApp.addCheck(event)">
+          <input id="adminNewTask" type="text" maxlength="120" required placeholder="Tambah rutinitas baru untuk hari ini...">
+          <select id="adminNewSlot" aria-label="Waktu">
+            <option value="Pagi">Pagi</option>
+            <option value="Siang">Siang</option>
+            <option value="Sore">Sore</option>
+            <option value="Malam">Malam</option>
+            <option value="Fleksibel">Fleksibel</option>
+          </select>
+          <button type="submit" class="btn">+ Tambah</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Catalog Modal -->
+  <div class="modalBackdrop" id="catalogModal" onclick="if(event.target.id==='catalogModal')AdminApp.closeCatalogModal()">
+    <div class="modalBox">
+      <div class="modalHead">
+        <h2 id="catalogModalTitle">Tambah Layanan Baru</h2>
+        <button type="button" class="btnSecondary mini" onclick="AdminApp.closeCatalogModal()">×</button>
+      </div>
+      <form id="catalogForm" onsubmit="AdminApp.saveCatalog(event)">
+        <input type="hidden" id="catId">
+        <label class="field">
+          <span>Nama Produk / Layanan</span>
+          <input id="catName" required maxlength="100" placeholder="Contoh: Cek Gula Darah di Rumah">
+        </label>
+        <div class="formGrid">
+          <label class="field">
+            <span>Kategori</span>
+            <select id="catGroup">
+              <option value="Belanja">Belanja</option>
+              <option value="Jasa">Jasa</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Pilar Layanan</span>
+            <select id="catPillar">
+              {% for key, name, icon, desc in pillars %}
+              <option value="{{ key }}">{{ name }} ({{ key }})</option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+        <div class="formGrid">
+          <label class="field">
+            <span>Harga (Rp, isi 0 jika Gratis)</span>
+            <input id="catPrice" type="number" min="0" max="100000000" required>
+          </label>
+          <label class="field">
+            <span>Satuan</span>
+            <input id="catUnit" required maxlength="30" placeholder="paket / porsi / jam / sesi">
+          </label>
+        </div>
+        <div class="formGrid">
+          <label class="field">
+            <span>Ikon Emoji</span>
+            <input id="catIcon" maxlength="8" placeholder="🛍️">
+          </label>
+          <label class="field">
+            <span>Badge Singkat (opsional)</span>
+            <input id="catBadge" maxlength="30" placeholder="Populer / Gratis / Baru">
+          </label>
+        </div>
+        <label class="field">
+          <span>Estimasi Waktu / Jadwal (opsional)</span>
+          <input id="catEta" maxlength="60" placeholder="Contoh: Antar hari yang sama">
+        </label>
+        <label class="field">
+          <span>Deskripsi Singkat</span>
+          <textarea id="catDesc" maxlength="300" placeholder="Jelaskan manfaat layanan bagi lansia dan keluarga..."></textarea>
+        </label>
+        <label class="field">
+          <span>Poin Keunggulan (satu per baris)</span>
+          <textarea id="catHighlights" placeholder="Poin 1&#10;Poin 2&#10;Poin 3"></textarea>
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;margin-bottom:16px;font-size:0.9rem;font-weight:600">
+          <input type="checkbox" id="catActive" checked style="width:18px;height:18px;accent-color:var(--teal)">
+          Tampilkan aktif di halaman utama
+        </label>
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button type="button" class="btnSecondary" onclick="AdminApp.closeCatalogModal()">Batal</button>
+          <button type="submit" class="btn">Simpan Layanan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endif %}
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    window.IS_ADMIN = {{ is_admin | tojson }};
+    window.ADMIN_STATUSES = {{ statuses | tojson }};
+  </script>
+  <script src="/static/admin.js"></script>
+</body>
+</html>

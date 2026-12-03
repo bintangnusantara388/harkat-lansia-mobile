@@ -10,6 +10,7 @@ Aplikasi prototipe mobile-first untuk ekosistem dukungan lansia & keluarga (**Or
 - **Riwayat, Status & Pesan Lagi (SQLite / Browser):** Pelacakan pesanan dengan pembaruan status (`Pesanan diterima` → `Diproses` → `Dalam perjalanan` → `Selesai` / `Dibatalkan`) serta tombol **Pesan Lagi** sekali ketuk.
 - **Care Assistant — Rutinitas Harian:** Checklist dengan progres harian, pengelompokan waktu (*Pagi*, *Siang*, *Sore*, *Malam*, *Fleksibel*), tombol **Tambah Cepat** rutinitas umum, tambah kustom, dan hapus aktivitas.
 - **Modal Wilayah Layanan & Bantuan Darurat (Demo):** Pengaturan wilayah layanan serta lembar informasi darurat (`112`, `119`, kontak keluarga tersimpan lokal, dan tombol salin ringkasan darurat) dengan peringatan keselamatan yang jelas.
+- **Panel Admin (`/admin`):** Dashboard terpisah dengan login berbasis session (`ADMIN_PASSWORD`, default demo `admin123`), ringkasan KPI, kelola & filter pesanan, ekspor CSV, CRUD katalog produk/jasa tersimpan di SQLite, dan pemantauan rutinitas harian.
 
 ## Cara Menjalankan
 

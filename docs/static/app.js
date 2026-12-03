@@ -1036,6 +1036,8 @@
     if (tag) tag.textContent = "Tersimpan di Browser";
     const disc = document.querySelector("#checkout .disclaimer");
     if (disc) disc.textContent = "Mode demo statis (GitHub Pages): pesanan tersimpan di browser perangkat ini.";
+    const adminLink = document.getElementById("adminFooterWrap");
+    if (adminLink) adminLink.hidden = true;
   }
   applyLargeText(localStorage.getItem(STORAGE_KEYS.largeText) === "1");
   applyRole(role, true);

@@ -128,6 +128,91 @@ class HarkatLansiaTestCase(unittest.TestCase):
             if prev_db is not None:
                 os.environ["DATABASE_PATH"] = prev_db
 
+    def test_admin_auth_and_management(self):
+        # Unauthenticated admin API access must fail with 401
+        self.assertEqual(self.client.get("/api/admin/summary").status_code, 401)
+        self.assertEqual(self.client.get("/api/admin/orders").status_code, 401)
+        self.assertEqual(self.client.get("/api/admin/catalog").status_code, 401)
+
+        # Admin page renders login view
+        login_page = self.client.get("/admin")
+        self.assertEqual(login_page.status_code, 200)
+        self.assertIn("Masuk Admin", login_page.get_data(as_text=True))
+
+        # Wrong password rejected
+        bad = self.client.post("/api/admin/login", json={"password": "wrong"})
+        self.assertEqual(bad.status_code, 401)
+
+        # Valid login succeeds
+        ok = self.client.post("/api/admin/login", json={"password": harkat_app.get_admin_password()})
+        self.assertEqual(ok.status_code, 200)
+
+        # Summary & catalog CRUD
+        summary = self.client.get("/api/admin/summary").get_json()
+        self.assertEqual(summary["active_catalog"], 12)
+
+        new_item = self.client.post(
+            "/api/admin/catalog",
+            json={
+                "name": "Cek Gula Darah Rumah",
+                "group": "Jasa",
+                "pillar": "Health",
+                "price": 45000,
+                "unit": "kunjungan",
+                "icon": "🩺",
+                "badge": "Baru",
+                "eta": "Sesuai janji",
+                "desc": "Pemeriksaan gula darah praktis di rumah.",
+                "highlights": "Alat steril\nHasil langsung",
+                "active": True,
+            },
+        )
+        self.assertEqual(new_item.status_code, 201)
+        item_id = new_item.get_json()["id"]
+        self.assertEqual(len(self.client.get("/api/catalog").get_json()), 13)
+
+        # Deactivating hides item from public catalog
+        deact = self.client.put(
+            f"/api/admin/catalog/{item_id}",
+            json={
+                "name": "Cek Gula Darah Rumah",
+                "group": "Jasa",
+                "pillar": "Health",
+                "price": 50000,
+                "unit": "kunjungan",
+                "icon": "🩺",
+                "active": False,
+            },
+        )
+        self.assertEqual(deact.status_code, 200)
+        self.assertEqual(len(self.client.get("/api/catalog").get_json()), 12)
+        self.assertEqual(len(self.client.get("/api/admin/catalog").get_json()), 13)
+
+        # Delete catalog item
+        self.assertEqual(self.client.delete(f"/api/admin/catalog/{item_id}").status_code, 200)
+
+        # Create order, export CSV, then delete order as admin
+        order_res = self.client.post(
+            "/api/orders",
+            json={
+                "items": [{"id": 1, "qty": 1}],
+                "name": "Pak Ahmad",
+                "phone": "081234567890",
+                "address": "Jl. Malioboro 10",
+            },
+        )
+        code = order_res.get_json()["code"]
+        csv_res = self.client.get("/api/admin/orders/export.csv")
+        self.assertEqual(csv_res.status_code, 200)
+        self.assertIn(code, csv_res.get_data(as_text=True))
+
+        self.assertEqual(self.client.delete(f"/api/admin/orders/{code}").status_code, 200)
+        self.assertEqual(len(self.client.get("/api/admin/orders").get_json()), 0)
+
+        # Logout revokes session
+        self.assertEqual(self.client.post("/api/admin/logout").status_code, 200)
+        self.assertEqual(self.client.get("/api/admin/summary").status_code, 401)
+
     def test_static_pages_build(self):
         build_pages.build()
         index_file = os.path.join(build_pages.DOCS_DIR, "index.html")
