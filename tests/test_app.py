@@ -30,6 +30,10 @@ class HarkatLansiaTestCase(unittest.TestCase):
         body = home.get_data(as_text=True)
         self.assertIn("HARKAT", body)
         self.assertIn("manifest.json", body)
+        self.assertIn("SAYA KHAWATIR AYAH/IBU", body)
+        self.assertIn("6 PILAR LAYANAN", body)
+        self.assertIn("4 JENIS PENGGUNA", body)
+        self.assertIn("MENJAGA MEREKA YANG DAHULU MENJAGA KITA", body)
 
     def test_catalog_covers_all_six_pillars(self):
         res = self.client.get("/api/catalog")
@@ -234,6 +238,54 @@ class HarkatLansiaTestCase(unittest.TestCase):
         # Logout revokes session
         self.assertEqual(self.client.post("/api/admin/logout").status_code, 200)
         self.assertEqual(self.client.get("/api/admin/summary").status_code, 401)
+
+    def test_worry_check_triage_and_persistence(self):
+        aman = self.client.post(
+            "/api/worry-check",
+            json={
+                "eaten": True,
+                "medicine": True,
+                "complaint": False,
+                "left_room": True,
+                "communicated": True,
+                "activity": True,
+                "note": "Ibu ceria hari ini",
+            },
+        )
+        self.assertEqual(aman.status_code, 201)
+        self.assertEqual(aman.get_json()["level"], "AMAN")
+
+        perhatian = self.client.post(
+            "/api/worry-check",
+            json={
+                "eaten": True,
+                "medicine": True,
+                "complaint": False,
+                "left_room": False,
+                "communicated": True,
+                "activity": True,
+            },
+        )
+        self.assertEqual(perhatian.status_code, 201)
+        self.assertEqual(perhatian.get_json()["level"], "PERLU PERHATIAN")
+
+        tindakan = self.client.post(
+            "/api/worry-check",
+            json={
+                "eaten": True,
+                "medicine": False,
+                "complaint": True,
+                "left_room": False,
+                "communicated": False,
+                "activity": False,
+            },
+        )
+        self.assertEqual(tindakan.status_code, 201)
+        self.assertEqual(tindakan.get_json()["level"], "PERLU TINDAKAN")
+
+        history = self.client.get("/api/worry-check").get_json()
+        self.assertEqual(len(history), 3)
+        self.assertEqual(history[0]["level"], "PERLU TINDAKAN")
 
     def test_static_pages_build(self):
         build_pages.build()

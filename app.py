@@ -241,12 +241,12 @@ DEFAULT_CATALOG = [
 CATALOG = DEFAULT_CATALOG  # backward-compatible reference
 
 PILLARS = [
-    ("Health", "Kesehatan", "💚", "Pantau kesehatan, obat, dan jadwal kontrol."),
-    ("Care", "Perawatan", "🏡", "Pendampingan harian dan bantuan perawatan."),
-    ("Wellbeing", "Kebugaran & Sosial", "🌼", "Aktivitas ringan, senam, dan interaksi sosial."),
-    ("Finance", "Keuangan & Perlindungan", "🛡️", "Panduan jaminan, bantuan, dan perlindungan."),
-    ("Daily Life", "Kehidupan Sehari-hari", "🛒", "Belanja kebutuhan pokok, antar, dan harian."),
-    ("Family", "Keluarga & Komunitas", "👨‍👩‍👧", "Keterlibatan aktif keluarga dan komunitas."),
+    ("Health", "Kesehatan", "❤️", "Monitoring kesehatan, pengingat obat & kontrol, konsultasi dokter, home visit & ambulans, emergency button."),
+    ("Care", "Perawatan Harian", "🏡", "Caregiver harian, perawat lansia, pendamping aktivitas, bantuan mandi/makan, pendamping kontrol RS."),
+    ("Wellbeing", "Mental & Sosial", "🌼", "Komunitas & aktivitas, senam, pengajian, kelas, konseling & buddy system, video call keluarga."),
+    ("Finance", "Keuangan & Perlindungan", "🛡️", "Pengelolaan uang saku, pembayaran tagihan & obat, asuransi & BPJS, dana darurat & donasi."),
+    ("Daily Life", "Kehidupan Sehari-hari", "🛒", "Antar-jemput & transportasi, belanja, makanan, laundry, kebersihan rumah & pengantaran obat."),
+    ("Family", "Family Command Center", "👨‍👩‍👧", "Dashboard kondisi orang tua, notifikasi & laporan harian, semua informasi dalam satu tampilan."),
 ]
 
 VALID_PILLAR_KEYS = {p[0] for p in PILLARS}
@@ -334,6 +334,22 @@ def ensure_tables(conn):
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             action TEXT NOT NULL,
             detail TEXT DEFAULT '',
+            created TEXT NOT NULL
+        )"""
+    )
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS worry_checks(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            eaten INTEGER NOT NULL DEFAULT 1,
+            medicine INTEGER NOT NULL DEFAULT 1,
+            complaint INTEGER NOT NULL DEFAULT 0,
+            left_room INTEGER NOT NULL DEFAULT 1,
+            communicated INTEGER NOT NULL DEFAULT 1,
+            activity INTEGER NOT NULL DEFAULT 1,
+            level TEXT NOT NULL,
+            recommendation TEXT NOT NULL,
+            note TEXT DEFAULT '',
+            checked_by TEXT DEFAULT 'Keluarga',
             created TEXT NOT NULL
         )"""
     )
@@ -695,6 +711,82 @@ def delete_checklist_item(item_id):
             return jsonify(error="Aktivitas tidak ditemukan."), 404
 
     return jsonify(ok=True, id=item_id)
+
+
+def evaluate_worry_status(answers):
+    eaten = bool(answers.get("eaten", True))
+    medicine = bool(answers.get("medicine", True))
+    complaint = bool(answers.get("complaint", False))
+    left_room = bool(answers.get("left_room", True))
+    communicated = bool(answers.get("communicated", True))
+    activity = bool(answers.get("activity", True))
+
+    missing_count = sum(
+        0 if ok else 1 for ok in (eaten, medicine, left_room, communicated, activity)
+    )
+
+    if complaint or missing_count >= 3 or (not medicine and not eaten):
+        return (
+            "PERLU TINDAKAN",
+            "Hubungi tenaga kesehatan / emergency service segera untuk pemeriksaan lebih lanjut.",
+        )
+    if missing_count >= 1:
+        return (
+            "PERLU PERHATIAN",
+            "Hubungi orang tua atau caregiver untuk memastikan kondisi dan kebutuhan hari ini.",
+        )
+    return (
+        "AMAN",
+        "Tidak ada tindakan khusus. Kondisi harian orang tua terpantau baik.",
+    )
+
+
+@app.get("/api/worry-check")
+def list_worry_checks():
+    with closing(get_db()) as conn:
+        rows = conn.execute(
+            "SELECT * FROM worry_checks ORDER BY id DESC LIMIT 10"
+        ).fetchall()
+    return jsonify([dict(r) for r in rows])
+
+
+@app.post("/api/worry-check")
+def create_worry_check():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify(error="Format data pengecekan tidak valid."), 400
+
+    level, recommendation = evaluate_worry_status(data)
+    note = str(data.get("note", "")).strip()[:240]
+    checked_by = str(data.get("checked_by", "Keluarga")).strip()[:40] or "Keluarga"
+    created = now_str()
+
+    with closing(get_db()) as conn:
+        cur = conn.execute(
+            """INSERT INTO worry_checks(
+                eaten, medicine, complaint, left_room, communicated, activity,
+                level, recommendation, note, checked_by, created
+            ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (
+                1 if data.get("eaten", True) else 0,
+                1 if data.get("medicine", True) else 0,
+                1 if data.get("complaint", False) else 0,
+                1 if data.get("left_room", True) else 0,
+                1 if data.get("communicated", True) else 0,
+                1 if data.get("activity", True) else 0,
+                level,
+                recommendation,
+                note,
+                checked_by,
+                created,
+            ),
+        )
+        conn.commit()
+        row = conn.execute(
+            "SELECT * FROM worry_checks WHERE id=?", (cur.lastrowid,)
+        ).fetchone()
+
+    return jsonify(dict(row)), 201
 
 
 # -----------------

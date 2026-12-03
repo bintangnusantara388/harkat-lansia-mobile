@@ -13,30 +13,30 @@
   const ROLE_CONFIG = {
     Lansia: {
       icon: "👵",
-      eyebrow: "MODE LANSIA",
-      title: "Hari yang tenang,<br><em>semua terasa mudah.</em>",
-      subtitle: "Pantau rutinitas harian, pesan kebutuhan rumah, atau hubungi keluarga dengan cepat.",
-      tip: "Tips: Aktifkan tombol A+ di kanan atas agar tulisan lebih besar dan nyaman dibaca.",
+      eyebrow: "MODE LANSIA • INTERFACE SEDERHANA",
+      title: "Hari yang tenang,<br><em>tombol besar &amp; mudah.</em>",
+      subtitle: "Gunakan 4 tombol utama di bawah untuk menghubungi anak, memanggil caregiver, konsultasi dokter, atau bantuan darurat.",
+      tip: "Mode Lansia aktif: Panel 4 tombol besar ditampilkan di atas & tombol A+ siap memperbesar teks.",
     },
     Keluarga: {
       icon: "👨‍👩‍👧",
-      eyebrow: "MODE KELUARGA",
-      title: "Merawat orang tua,<br><em>lebih mudah bersama.</em>",
-      subtitle: "Pesan kebutuhan, jadwalkan pendamping, dan pantau rutinitas orang tua dari satu tempat.",
-      tip: "Anda dapat menambahkan aktivitas harian baru dan memantau riwayat pesanan keluarga.",
+      eyebrow: "MODE KELUARGA • FAMILY COMMAND CENTER",
+      title: "Platform Ekosistem Terpadu untuk<br><em>Kehidupan Orang Tua Usia Lanjut</em>",
+      subtitle: "HARKAT LANSIA menghubungkan orang tua, keluarga, caregiver, tenaga kesehatan, komunitas, dan penyedia layanan dalam satu ekosistem agar tetap sehat, aman, aktif, dan bermartabat.",
+      tip: "Pantau kondisi orang tua lewat fitur 'Saya Khawatir Ayah/Ibu', checklist harian, dan pesan kebutuhan.",
     },
     Caregiver: {
       icon: "🧑‍⚕️",
-      eyebrow: "MODE CAREGIVER",
+      eyebrow: "MODE CAREGIVER • PENDAMPINGAN HARIAN",
       title: "Dampingi dengan hati,<br><em>tercatat lebih rapi.</em>",
-      subtitle: "Kelola checklist pendampingan harian dan perbarui progres layanan untuk keluarga.",
-      tip: "Di mode Caregiver, Anda dapat memperbarui status pesanan pada menu Riwayat Pesanan.",
+      subtitle: "Terima tugas pendampingan, isi laporan harian, dan perbarui progres kondisi orang tua untuk keluarga.",
+      tip: "Di mode Caregiver, Anda dapat memperbarui checklist harian dan status pesanan pada Riwayat Pesanan.",
     },
     Provider: {
       icon: "🏥",
       eyebrow: "MODE MITRA / PROVIDER",
       title: "Layanan terpercaya,<br><em>keluarga lebih tenang.</em>",
-      subtitle: "Lihat pesanan masuk dan simulasi pembaruan status layanan secara langsung.",
+      subtitle: "Dokter, perawat, rumah sakit, apotek, transportasi, dan katering terhubung melayani kebutuhan lansia.",
       tip: "Buka menu Pesanan untuk memproses, mengirim, atau menyelesaikan pesanan demo.",
     },
   };
@@ -50,6 +50,7 @@
     buyerProfile: "harkat_buyer_v2",
     staticOrders: "harkat_static_orders_v2",
     staticChecks: "harkat_static_checks_v2",
+    staticWorry: "harkat_static_worry_v2",
   };
 
   function todayKey() {
@@ -193,6 +194,13 @@
     document.querySelectorAll(".roleOption").forEach((opt) => {
       opt.classList.toggle("active", opt.dataset.role === role);
     });
+    document.querySelectorAll(".userRoleCard").forEach((card) => {
+      card.classList.toggle("active", card.dataset.userCard === role);
+    });
+    const lansiaDock = document.getElementById("lansiaDock");
+    if (lansiaDock) {
+      lansiaDock.hidden = role !== "Lansia";
+    }
 
     if (!silent) {
       notify(`Beralih ke mode demo: ${role}`);
@@ -204,6 +212,8 @@
     area = nextArea.trim() || "Yogyakarta & Sekitarnya";
     localStorage.setItem(STORAGE_KEYS.area, area);
     document.getElementById("area").textContent = area;
+    const areaChip = document.getElementById("areaChip");
+    if (areaChip) areaChip.textContent = area;
     const addrInput = document.getElementById("address");
     if (addrInput && !addrInput.value.trim()) {
       addrInput.placeholder = `Contoh: Jl. Kaliurang KM 6, ${area}`;
@@ -222,7 +232,7 @@
 
   function selectPillar(pillarKey) {
     filterPillar = filterPillar === pillarKey ? "" : pillarKey;
-    document.querySelectorAll(".pillar").forEach((card) => {
+    document.querySelectorAll(".pillar, .pillarCard").forEach((card) => {
       card.classList.toggle("active", card.dataset.pillar === filterPillar);
     });
     const resetLink = document.getElementById("resetPillarBtn");
@@ -237,7 +247,7 @@
 
   function clearPillarFilter() {
     filterPillar = "";
-    document.querySelectorAll(".pillar").forEach((card) => card.classList.remove("active"));
+    document.querySelectorAll(".pillar, .pillarCard").forEach((card) => card.classList.remove("active"));
     const resetLink = document.getElementById("resetPillarBtn");
     if (resetLink) resetLink.hidden = true;
     renderCatalog();
@@ -990,6 +1000,7 @@
     const sections = [
       { id: "daily", nav: "daily" },
       { id: "catalog", nav: "catalog" },
+      { id: "worrySection", nav: "worry" },
     ];
     let ticking = false;
     window.addEventListener("scroll", () => {
@@ -1009,6 +1020,121 @@
         ticking = false;
       });
     }, { passive: true });
+  }
+
+  /* Worry Check-in ("Saya Khawatir Ayah/Ibu") */
+  function readWorryInputs() {
+    return {
+      eaten: Boolean(document.getElementById("wqEaten")?.checked),
+      medicine: Boolean(document.getElementById("wqMedicine")?.checked),
+      complaint: Boolean(document.getElementById("wqComplaint")?.checked),
+      left_room: Boolean(document.getElementById("wqLeftRoom")?.checked),
+      communicated: Boolean(document.getElementById("wqCommunicated")?.checked),
+      activity: Boolean(document.getElementById("wqActivity")?.checked),
+      note: (document.getElementById("worryNote")?.value || "").trim(),
+      checked_by: role,
+    };
+  }
+
+  function evaluateWorryLocal(ans) {
+    const missing = [ans.eaten, ans.medicine, ans.left_room, ans.communicated, ans.activity].filter((v) => !v).length;
+    if (ans.complaint || missing >= 3 || (!ans.medicine && !ans.eaten)) {
+      return {
+        level: "PERLU TINDAKAN",
+        recommendation: "Hubungi tenaga kesehatan / emergency service segera untuk pemeriksaan lebih lanjut.",
+      };
+    }
+    if (missing >= 1) {
+      return {
+        level: "PERLU PERHATIAN",
+        recommendation: "Hubungi orang tua atau caregiver untuk memastikan kondisi dan kebutuhan hari ini.",
+      };
+    }
+    return {
+      level: "AMAN",
+      recommendation: "Tidak ada tindakan khusus. Kondisi harian orang tua terpantau baik.",
+    };
+  }
+
+  function previewWorryStatus() {
+    const ans = readWorryInputs();
+    const res = evaluateWorryLocal(ans);
+    document.querySelectorAll(".triageItem").forEach((el) => {
+      el.classList.toggle("active", el.dataset.level === res.level);
+    });
+    const adv = document.getElementById("worryAdviceText");
+    if (adv) adv.textContent = res.recommendation;
+  }
+
+  function renderLatestWorryBadge(record) {
+    const el = document.getElementById("worryLastSaved");
+    if (!el || !record) return;
+    el.innerHTML = `Terakhir disimpan (${esc(record.created)} oleh ${esc(record.checked_by)}): <strong>${esc(record.level)}</strong>${record.note ? ` — "${esc(record.note)}"` : ""}`;
+  }
+
+  async function loadLatestWorryCheck() {
+    try {
+      if (STATIC_MODE) {
+        const list = loadJSON(STORAGE_KEYS.staticWorry, []);
+        if (list.length) renderLatestWorryBadge(list[0]);
+        return;
+      }
+      const res = await fetch("/api/worry-check");
+      if (!res.ok) return;
+      const list = await res.json();
+      if (list.length) renderLatestWorryBadge(list[0]);
+    } catch {
+      // ignore
+    }
+  }
+
+  async function submitWorryCheck(event) {
+    event.preventDefault();
+    const payload = readWorryInputs();
+    try {
+      let saved;
+      if (STATIC_MODE) {
+        const evalRes = evaluateWorryLocal(payload);
+        saved = {
+          ...payload,
+          level: evalRes.level,
+          recommendation: evalRes.recommendation,
+          created: nowLabel(),
+        };
+        const list = loadJSON(STORAGE_KEYS.staticWorry, []);
+        list.unshift(saved);
+        localStorage.setItem(STORAGE_KEYS.staticWorry, JSON.stringify(list.slice(0, 10)));
+      } else {
+        const res = await fetch("/api/worry-check", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        saved = await res.json();
+        if (!res.ok) {
+          notify(saved.error || "Gagal menyimpan pengecekan kondisi.");
+          return;
+        }
+      }
+      renderLatestWorryBadge(saved);
+      notify(`Kondisi dicatat: ${saved.level}`);
+      if (saved.level === "PERLU TINDAKAN") {
+        openSheet("emergencyModal");
+      }
+    } catch {
+      notify("Gagal menghubungi server.");
+    }
+  }
+
+  function triggerLansiaAction(type) {
+    if (type === "anak") {
+      const contact = loadJSON(STORAGE_KEYS.sosContact, {
+        name: "Anak / Keluarga Utama (Demo)",
+        phone: "0812-0000-0000",
+      });
+      notify(`Kontak keluarga: ${contact.name} (${contact.phone})`);
+      openSheet("emergencyModal");
+    }
   }
 
   async function copyOrderSummary(code) {
@@ -1065,6 +1191,9 @@
     outside,
     saveAreaForm,
     pickAreaPreset,
+    previewWorryStatus,
+    submitWorryCheck,
+    triggerLansiaAction,
   };
 
   /* Init */
@@ -1085,6 +1214,8 @@
   loadChecks();
   refreshOrderCount();
   loadSosContact();
+  previewWorryStatus();
+  loadLatestWorryCheck();
   setupScrollSpy();
 
   if ("serviceWorker" in navigator) {
