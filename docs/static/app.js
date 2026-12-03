@@ -210,8 +210,12 @@
     if (lansiaDock) {
       lansiaDock.hidden = role !== "Lansia";
     }
+    document.body.classList.toggle("mode-lansia", role === "Lansia");
 
     if (!silent) {
+      if (role === "Lansia") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
       notify(`Beralih ke mode demo: ${role}`);
     }
   }
