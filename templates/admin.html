@@ -109,10 +109,13 @@
       </article>
     </section>
 
+    <div class="statusStrip" id="statusStrip" aria-label="Ringkasan status pesanan"></div>
+
     <div class="tabs" role="tablist">
-      <button type="button" class="tabBtn active" data-tab="orders" onclick="AdminApp.switchTab('orders')">📦 Kelola Pesanan</button>
-      <button type="button" class="tabBtn" data-tab="catalog" onclick="AdminApp.switchTab('catalog')">🛍️ Kelola Katalog</button>
-      <button type="button" class="tabBtn" data-tab="checks" onclick="AdminApp.switchTab('checks')">📋 Rutinitas Lansia</button>
+      <button type="button" class="tabBtn active" data-tab="orders" onclick="AdminApp.switchTab('orders')">📦 Pesanan <span class="tabBadge" id="tabOrdersCount">0</span></button>
+      <button type="button" class="tabBtn" data-tab="catalog" onclick="AdminApp.switchTab('catalog')">🛍️ Katalog <span class="tabBadge" id="tabCatalogCount">0</span></button>
+      <button type="button" class="tabBtn" data-tab="checks" onclick="AdminApp.switchTab('checks')">📋 Rutinitas <span class="tabBadge" id="tabChecksCount">0</span></button>
+      <button type="button" class="tabBtn" data-tab="logs" onclick="AdminApp.switchTab('logs')">🕒 Log Aktivitas <span class="tabBadge" id="tabLogsCount">0</span></button>
     </div>
 
     <!-- Orders Panel -->
@@ -127,7 +130,10 @@
             {% endfor %}
           </select>
         </div>
-        <a class="btn" href="/api/admin/orders/export.csv">⬇ Ekspor CSV</a>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btnSecondary" onclick="AdminApp.seedDemoOrders()">✨ Muat Data Demo</button>
+          <a class="btn" href="/api/admin/orders/export.csv">⬇ Ekspor CSV</a>
+        </div>
       </div>
       <div id="adminOrderList" class="orderList">Memuat pesanan...</div>
     </section>
@@ -161,7 +167,33 @@
         </form>
       </div>
     </section>
+
+    <!-- Audit Logs Panel -->
+    <section class="panel" id="panel-logs">
+      <div class="checkCard">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px">
+          <h2 style="margin:0;font-size:1.15rem">Log Aktivitas Admin (50 Terakhir)</h2>
+          <button type="button" class="btnSecondary mini" onclick="AdminApp.loadLogs()">↻ Segarkan</button>
+        </div>
+        <div id="adminLogsList">Memuat log...</div>
+      </div>
+    </section>
   </main>
+
+  <!-- Confirm Delete Modal -->
+  <div class="modalBackdrop" id="confirmModal" onclick="if(event.target.id==='confirmModal')AdminApp.closeConfirm()">
+    <div class="modalBox" style="width:min(420px,100%)">
+      <div class="modalHead">
+        <h2 id="confirmTitle">Konfirmasi Hapus</h2>
+        <button type="button" class="btnSecondary mini" onclick="AdminApp.closeConfirm()">×</button>
+      </div>
+      <p id="confirmMessage" style="margin:0 0 18px;color:var(--ink-soft);font-size:0.94rem"></p>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button type="button" class="btnSecondary" onclick="AdminApp.closeConfirm()">Batal</button>
+        <button type="button" class="btnDanger" id="confirmOkBtn" onclick="AdminApp.executeConfirm()">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Catalog Modal -->
   <div class="modalBackdrop" id="catalogModal" onclick="if(event.target.id==='catalogModal')AdminApp.closeCatalogModal()">

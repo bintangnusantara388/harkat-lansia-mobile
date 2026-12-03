@@ -21,6 +21,10 @@ class HarkatLansiaTestCase(unittest.TestCase):
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res.get_json(), {"status": "ok"})
 
+        # Security headers present
+        self.assertEqual(res.headers.get("X-Content-Type-Options"), "nosniff")
+        self.assertEqual(res.headers.get("X-Frame-Options"), "SAMEORIGIN")
+
         home = self.client.get("/")
         self.assertEqual(home.status_code, 200)
         body = home.get_data(as_text=True)
@@ -188,6 +192,24 @@ class HarkatLansiaTestCase(unittest.TestCase):
         self.assertEqual(len(self.client.get("/api/catalog").get_json()), 12)
         self.assertEqual(len(self.client.get("/api/admin/catalog").get_json()), 13)
 
+        # Toggle endpoint restores and hides catalog item
+        tog = self.client.patch(f"/api/admin/catalog/{item_id}/toggle")
+        self.assertEqual(tog.status_code, 200)
+        self.assertTrue(tog.get_json()["active"])
+        self.assertEqual(len(self.client.get("/api/catalog").get_json()), 13)
+        tog2 = self.client.patch(f"/api/admin/catalog/{item_id}/toggle")
+        self.assertFalse(tog2.get_json()["active"])
+
+        # Seed demo orders & check audit logs + status_counts
+        seed = self.client.post("/api/admin/seed-demo")
+        self.assertEqual(seed.status_code, 200)
+        self.assertEqual(seed.get_json()["inserted"], 3)
+        sum2 = self.client.get("/api/admin/summary").get_json()
+        self.assertEqual(sum2["total_orders"], 3)
+        self.assertEqual(sum2["status_counts"]["Selesai"], 1)
+        logs = self.client.get("/api/admin/logs").get_json()
+        self.assertTrue(len(logs) >= 3)
+
         # Delete catalog item
         self.assertEqual(self.client.delete(f"/api/admin/catalog/{item_id}").status_code, 200)
 
@@ -207,7 +229,7 @@ class HarkatLansiaTestCase(unittest.TestCase):
         self.assertIn(code, csv_res.get_data(as_text=True))
 
         self.assertEqual(self.client.delete(f"/api/admin/orders/{code}").status_code, 200)
-        self.assertEqual(len(self.client.get("/api/admin/orders").get_json()), 0)
+        self.assertEqual(len(self.client.get("/api/admin/orders").get_json()), 3)
 
         # Logout revokes session
         self.assertEqual(self.client.post("/api/admin/logout").status_code, 200)

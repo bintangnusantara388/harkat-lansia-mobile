@@ -561,13 +561,24 @@
   function renderOrdersList() {
     const container = document.getElementById("orderList");
     const canManage = role === "Provider" || role === "Caregiver";
+    const q = (document.getElementById("orderHistorySearch")?.value || "").trim().toLowerCase();
 
-    if (!ordersCache.length) {
-      container.innerHTML = `<p class="muted">Belum ada pesanan yang tercatat. Pesanan yang Anda buat akan muncul di sini.</p>`;
+    const filtered = ordersCache.filter((o) => {
+      if (!q) return true;
+      const itemsText = (o.items || []).map((i) => i.name).join(" ");
+      return `${o.code} ${o.name} ${o.status} ${o.area || ""} ${itemsText}`.toLowerCase().includes(q);
+    });
+
+    if (!filtered.length) {
+      container.innerHTML = `<p class="muted">${
+        q
+          ? "Tidak ada pesanan yang cocok dengan pencarian."
+          : "Belum ada pesanan yang tercatat. Pesanan yang Anda buat akan muncul di sini."
+      }</p>`;
       return;
     }
 
-    container.innerHTML = ordersCache
+    container.innerHTML = filtered
       .map((o) => {
         const itemsHtml = (o.items || [])
           .map((i) => `${esc(i.name)} × ${i.qty}`)
@@ -577,6 +588,7 @@
         const canCancel = o.status === "Pesanan diterima";
 
         let actionsHtml = `<button type="button" class="miniBtn" onclick="Harkat.reorder('${esc(o.code)}')">↻ Pesan Lagi</button>`;
+        actionsHtml += `<button type="button" class="miniBtn" onclick="Harkat.copyOrderSummary('${esc(o.code)}')">📋 Salin</button>`;
         if (step) {
           actionsHtml += `<button type="button" class="miniBtn" onclick="Harkat.updateOrderStatus('${esc(o.code)}', '${esc(step.next)}')">${esc(step.label)}</button>`;
         }
@@ -999,6 +1011,29 @@
     }, { passive: true });
   }
 
+  async function copyOrderSummary(code) {
+    const o = ordersCache.find((x) => x.code === code);
+    if (!o) return;
+    const lines = [
+      `PESANAN HARKAT LANSIA — ${o.code}`,
+      `Status: ${o.status}`,
+      `Pemesan: ${o.name} (${o.phone})`,
+      `Alamat: ${o.address}${o.area ? " • " + o.area : ""}`,
+      "Rincian:",
+      ...(o.items || []).map((i) => `- ${i.name} × ${i.qty}`),
+      `Total: ${o.total ? money(o.total) : "Gratis"}`,
+      o.notes ? `Catatan: ${o.notes}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+    try {
+      await navigator.clipboard.writeText(lines);
+      notify(`Ringkasan ${code} berhasil disalin`);
+    } catch {
+      notify("Browser tidak mengizinkan salin otomatis");
+    }
+  }
+
   /* Public API */
   window.Harkat = {
     jump,
@@ -1015,7 +1050,9 @@
     clearCart,
     submitOrder,
     openOrders,
+    renderOrdersList,
     reorder,
+    copyOrderSummary,
     updateOrderStatus,
     toggleCheck,
     addCheck,

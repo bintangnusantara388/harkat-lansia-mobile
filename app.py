@@ -7,6 +7,7 @@ import os
 import re
 import sqlite3
 import tempfile
+import time
 import uuid
 from contextlib import closing
 from datetime import datetime
@@ -26,6 +27,17 @@ app.config.update(
 )
 
 DEFAULT_ADMIN_PASSWORD = "admin123"
+_LOGIN_ATTEMPTS = {}  # ip -> list[timestamp]
+LOGIN_WINDOW_SEC = 300
+LOGIN_MAX_ATTEMPTS = 8
+
+
+@app.after_request
+def add_security_headers(response):
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    return response
 
 
 def get_admin_password():
@@ -317,6 +329,15 @@ def ensure_tables(conn):
         )"""
     )
 
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS admin_logs(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            action TEXT NOT NULL,
+            detail TEXT DEFAULT '',
+            created TEXT NOT NULL
+        )"""
+    )
+
     count = conn.execute("SELECT COUNT(*) FROM catalog_items").fetchone()[0]
     if count == 0:
         for item in DEFAULT_CATALOG:
@@ -427,6 +448,30 @@ def fetch_catalog(only_active=True):
 
 def today_str():
     return datetime.now().strftime("%Y-%m-%d")
+
+
+def now_str():
+    return datetime.now().strftime("%d-%m-%Y %H:%M")
+
+
+def log_admin_action(action, detail=""):
+    with closing(get_db()) as conn:
+        conn.execute(
+            "INSERT INTO admin_logs(action, detail, created) VALUES(?, ?, ?)",
+            (str(action)[:80], str(detail)[:240], now_str()),
+        )
+        conn.commit()
+
+
+def check_rate_limit(ip):
+    now = time.time()
+    recent = [t for t in _LOGIN_ATTEMPTS.get(ip, []) if now - t < LOGIN_WINDOW_SEC]
+    _LOGIN_ATTEMPTS[ip] = recent
+    return len(recent) < LOGIN_MAX_ATTEMPTS
+
+
+def record_failed_login(ip):
+    _LOGIN_ATTEMPTS.setdefault(ip, []).append(time.time())
 
 
 def admin_required(fn):
@@ -669,18 +714,27 @@ def admin_page():
 
 @app.post("/api/admin/login")
 def admin_login():
+    ip = request.headers.get("X-Forwarded-For", request.remote_addr or "local").split(",")[0].strip()
+    if not check_rate_limit(ip):
+        return jsonify(error="Terlalu banyak percobaan gagal. Coba lagi dalam 5 menit."), 429
+
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
         return jsonify(error="Format login tidak valid."), 400
     password = str(data.get("password", ""))
     if not hmac.compare_digest(password, get_admin_password()):
+        record_failed_login(ip)
         return jsonify(error="Password admin salah."), 401
+    _LOGIN_ATTEMPTS.pop(ip, None)
     session["is_admin"] = True
+    log_admin_action("Login Admin", f"Masuk ke dashboard ({ip})")
     return jsonify(ok=True)
 
 
 @app.post("/api/admin/logout")
 def admin_logout():
+    if session.get("is_admin"):
+        log_admin_action("Logout Admin", "Keluar dari sesi dashboard")
     session.pop("is_admin", None)
     return jsonify(ok=True)
 
@@ -693,6 +747,7 @@ def admin_summary():
         order_rows = conn.execute("SELECT status, total FROM orders").fetchall()
         catalog_rows = conn.execute("SELECT active FROM catalog_items").fetchall()
         check_rows = conn.execute("SELECT done FROM checks WHERE day=?", (day,)).fetchall()
+        logs_count = conn.execute("SELECT COUNT(*) FROM admin_logs").fetchone()[0]
 
     total_orders = len(order_rows)
     active_orders = sum(
@@ -700,6 +755,10 @@ def admin_summary():
     )
     completed_orders = sum(1 for r in order_rows if r["status"] == "Selesai")
     total_revenue = sum(r["total"] for r in order_rows if r["status"] != "Dibatalkan")
+    status_counts = {st: 0 for st in VALID_STATUSES}
+    for r in order_rows:
+        if r["status"] in status_counts:
+            status_counts[r["status"]] += 1
 
     total_catalog = len(catalog_rows)
     active_catalog = sum(1 for r in catalog_rows if r["active"])
@@ -712,10 +771,12 @@ def admin_summary():
         active_orders=active_orders,
         completed_orders=completed_orders,
         total_revenue=total_revenue,
+        status_counts=status_counts,
         total_catalog=total_catalog,
         active_catalog=active_catalog,
         today_checks_total=today_checks_total,
         today_checks_done=today_checks_done,
+        logs_count=logs_count,
         is_vercel=bool(os.environ.get("VERCEL")),
     )
 
@@ -750,7 +811,12 @@ def admin_list_orders():
 @app.patch("/api/admin/orders/<code>")
 @admin_required
 def admin_update_order(code):
-    return update_order_status(code)
+    data = request.get_json(silent=True) or {}
+    resp = update_order_status(code)
+    status_code = resp[1] if isinstance(resp, tuple) else resp.status_code
+    if status_code == 200:
+        log_admin_action("Ubah Status Pesanan", f"{code} → {data.get('status', '')}")
+    return resp
 
 
 @app.delete("/api/admin/orders/<code>")
@@ -761,7 +827,86 @@ def admin_delete_order(code):
         conn.commit()
         if cur.rowcount == 0:
             return jsonify(error="Pesanan tidak ditemukan."), 404
+    log_admin_action("Hapus Pesanan", f"Kode {code}")
     return jsonify(ok=True, code=code)
+
+
+@app.post("/api/admin/seed-demo")
+@admin_required
+def admin_seed_demo():
+    samples = [
+        (
+            "HL-DEMO001",
+            "Ibu Siti Aminah (via Anak)",
+            "081227110001",
+            "Jl. Kaliurang KM 6,5 No. 14",
+            json.dumps(
+                [
+                    {"id": 1, "name": "Paket Sembako Sehat", "qty": 1, "unit": "paket", "price": 85000, "subtotal": 85000},
+                    {"id": 2, "name": "Menu Sehat Lansia", "qty": 2, "unit": "porsi", "price": 28000, "subtotal": 56000},
+                ],
+                ensure_ascii=False,
+            ),
+            141000,
+            "Pesanan diterima",
+            now_str(),
+            "Makanan rendah garam, antar pagi jam 09.00",
+            "Keluarga",
+            "Sleman, DIY",
+        ),
+        (
+            "HL-DEMO002",
+            "Bapak Hartono",
+            "081328990002",
+            "Jl. Kusumanegara No. 42",
+            json.dumps(
+                [
+                    {"id": 5, "name": "Pendamping Lansia", "qty": 2, "unit": "jam", "price": 75000, "subtotal": 150000},
+                    {"id": 12, "name": "Kotak Pengingat Obat 7 Hari", "qty": 1, "unit": "buah", "price": 35000, "subtotal": 35000},
+                ],
+                ensure_ascii=False,
+            ),
+            185000,
+            "Diproses",
+            now_str(),
+            "Pendampingan kontrol rutin dan bantu atur obat",
+            "Lansia",
+            "Yogyakarta & Sekitarnya",
+        ),
+        (
+            "HL-DEMO003",
+            "Keluarga Ibu Rahayu",
+            "085712340003",
+            "Jl. Parangtritis KM 4, Bantul",
+            json.dumps(
+                [
+                    {"id": 6, "name": "Antar Jemput Klinik", "qty": 1, "unit": "perjalanan", "price": 50000, "subtotal": 50000},
+                    {"id": 10, "name": "Konsultasi Keluarga", "qty": 1, "unit": "sesi", "price": 0, "subtotal": 0},
+                ],
+                ensure_ascii=False,
+            ),
+            50000,
+            "Selesai",
+            now_str(),
+            "Kontrol ke Poli Geriatri pukul 08.00",
+            "Keluarga",
+            "Bantul, DIY",
+        ),
+    ]
+    inserted = 0
+    with closing(get_db()) as conn:
+        for row in samples:
+            exists = conn.execute("SELECT 1 FROM orders WHERE code=?", (row[0],)).fetchone()
+            if not exists:
+                conn.execute(
+                    """INSERT INTO orders(code, name, phone, address, items, total, status, created, notes, role, area)
+                       VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    row,
+                )
+                inserted += 1
+        conn.commit()
+    log_admin_action("Muat Data Demo", f"{inserted} contoh pesanan ditambahkan")
+    return jsonify(ok=True, inserted=inserted)
 
 
 @app.get("/api/admin/orders/export.csv")
@@ -890,6 +1035,7 @@ def admin_create_catalog():
         row = conn.execute(
             "SELECT * FROM catalog_items WHERE id=?", (cur.lastrowid,)
         ).fetchone()
+    log_admin_action("Tambah Layanan", parsed["name"])
     return jsonify(row_to_catalog_item(row)), 201
 
 
@@ -926,17 +1072,44 @@ def admin_update_catalog(item_id):
         row = conn.execute(
             "SELECT * FROM catalog_items WHERE id=?", (item_id,)
         ).fetchone()
+    log_admin_action("Edit Layanan", f"#{item_id} {parsed['name']}")
     return jsonify(row_to_catalog_item(row))
+
+
+@app.patch("/api/admin/catalog/<int:item_id>/toggle")
+@admin_required
+def admin_toggle_catalog(item_id):
+    with closing(get_db()) as conn:
+        row = conn.execute(
+            "SELECT id, name, active FROM catalog_items WHERE id=?", (item_id,)
+        ).fetchone()
+        if not row:
+            return jsonify(error="Layanan tidak ditemukan."), 404
+        next_active = 0 if row["active"] else 1
+        conn.execute(
+            "UPDATE catalog_items SET active=? WHERE id=?", (next_active, item_id)
+        )
+        conn.commit()
+        updated = conn.execute(
+            "SELECT * FROM catalog_items WHERE id=?", (item_id,)
+        ).fetchone()
+    log_admin_action(
+        "Ubah Status Layanan",
+        f"{row['name']} → {'Aktif' if next_active else 'Nonaktif'}",
+    )
+    return jsonify(row_to_catalog_item(updated))
 
 
 @app.delete("/api/admin/catalog/<int:item_id>")
 @admin_required
 def admin_delete_catalog(item_id):
     with closing(get_db()) as conn:
+        row = conn.execute("SELECT name FROM catalog_items WHERE id=?", (item_id,)).fetchone()
         cur = conn.execute("DELETE FROM catalog_items WHERE id=?", (item_id,))
         conn.commit()
         if cur.rowcount == 0:
             return jsonify(error="Layanan tidak ditemukan."), 404
+    log_admin_action("Hapus Layanan", row["name"] if row else f"#{item_id}")
     return jsonify(ok=True, id=item_id)
 
 
@@ -947,6 +1120,16 @@ def admin_list_checklist():
     with closing(get_db()) as conn:
         rows = conn.execute(
             "SELECT * FROM checks WHERE day=? ORDER BY id ASC", (day,)
+        ).fetchall()
+    return jsonify([dict(r) for r in rows])
+
+
+@app.get("/api/admin/logs")
+@admin_required
+def admin_list_logs():
+    with closing(get_db()) as conn:
+        rows = conn.execute(
+            "SELECT * FROM admin_logs ORDER BY id DESC LIMIT 50"
         ).fetchall()
     return jsonify([dict(r) for r in rows])
 

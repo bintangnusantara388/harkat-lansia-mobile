@@ -1457,6 +1457,20 @@ h1 em {
 }
 
 /* Orders Sheet */
+.orderSearchWrap {
+  margin-bottom: 12px;
+}
+
+.orderSearchWrap input {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  font-size: 0.92rem;
+  color: var(--ink);
+  background: var(--bg);
+}
+
 .order {
   border: 1px solid var(--line);
   border-radius: 15px;

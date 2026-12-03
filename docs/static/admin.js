@@ -2,6 +2,8 @@
   let ordersData = [];
   let catalogData = [];
   let checksData = [];
+  let logsData = [];
+  let pendingConfirmFn = null;
   let toastTimer = null;
 
   function esc(str) {
@@ -36,6 +38,40 @@
     if (status === "Selesai") return "statusPill selesai";
     if (status === "Dibatalkan") return "statusPill batal";
     return "statusPill";
+  }
+
+  function formatWaUrl(order) {
+    let digits = String(order.phone || "").replace(/\D/g, "");
+    if (digits.startsWith("0")) digits = "62" + digits.slice(1);
+    const items = (order.items || []).map((i) => `- ${i.name} x${i.qty}`).join("\n");
+    const msg = [
+      `Halo ${order.name},`,
+      `Terkait pesanan HARKAT LANSIA Anda (${order.code}):`,
+      items,
+      `Total: ${order.total ? money(order.total) : "Gratis"}`,
+      `Status saat ini: ${order.status}.`,
+      "Terima kasih.",
+    ].join("\n");
+    return `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
+  }
+
+  /* Confirm Modal */
+  function askConfirm(title, message, onConfirm) {
+    pendingConfirmFn = onConfirm;
+    document.getElementById("confirmTitle").textContent = title;
+    document.getElementById("confirmMessage").textContent = message;
+    document.getElementById("confirmModal").classList.add("open");
+  }
+
+  function closeConfirm() {
+    pendingConfirmFn = null;
+    document.getElementById("confirmModal").classList.remove("open");
+  }
+
+  async function executeConfirm() {
+    const fn = pendingConfirmFn;
+    closeConfirm();
+    if (typeof fn === "function") await fn();
   }
 
   /* Login & Logout */
@@ -83,6 +119,13 @@
     document.querySelectorAll(".panel").forEach((p) => {
       p.classList.toggle("active", p.id === `panel-${tabName}`);
     });
+    if (tabName === "logs") loadLogs();
+  }
+
+  function jumpStatusFilter(status) {
+    switchTab("orders");
+    document.getElementById("orderStatusFilter").value = status;
+    loadOrders();
   }
 
   /* Summary */
@@ -100,6 +143,21 @@
     const pct = s.today_checks_total ? Math.round((s.today_checks_done / s.today_checks_total) * 100) : 0;
     document.getElementById("kpiChecks").textContent = `${pct}%`;
     document.getElementById("kpiChecksSub").textContent = `${s.today_checks_done} dari ${s.today_checks_total} selesai hari ini`;
+
+    document.getElementById("tabOrdersCount").textContent = s.total_orders;
+    document.getElementById("tabCatalogCount").textContent = s.total_catalog;
+    document.getElementById("tabChecksCount").textContent = s.today_checks_total;
+    document.getElementById("tabLogsCount").textContent = s.logs_count ?? 0;
+
+    const strip = document.getElementById("statusStrip");
+    if (strip && s.status_counts) {
+      strip.innerHTML = Object.entries(s.status_counts)
+        .map(
+          ([st, cnt]) =>
+            `<button type="button" class="statusChipBtn" onclick="AdminApp.jumpStatusFilter('${esc(st)}')"><span>${esc(st)}</span><strong>${cnt}</strong></button>`
+        )
+        .join("");
+    }
 
     const vercelBar = document.getElementById("vercelNotice");
     if (vercelBar) {
@@ -124,7 +182,11 @@
   function renderOrders() {
     const list = document.getElementById("adminOrderList");
     if (!ordersData.length) {
-      list.innerHTML = `<div class="emptyBox">Belum ada pesanan yang sesuai filter.</div>`;
+      list.innerHTML = `
+        <div class="emptyBox">
+          <p style="margin:0 0 10px">Belum ada pesanan yang sesuai filter.</p>
+          <button type="button" class="btnSecondary" onclick="AdminApp.seedDemoOrders()">✨ Muat 3 Contoh Pesanan Demo</button>
+        </div>`;
       return;
     }
 
@@ -158,6 +220,7 @@
             <div class="orderControls">
               <strong>${o.total ? money(o.total) : "Gratis"}</strong>
               <div class="controlGroup">
+                <a class="waBtn" href="${formatWaUrl(o)}" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
                 <select class="filterSelect" aria-label="Ubah status ${esc(o.code)}" onchange="AdminApp.changeOrderStatus('${esc(o.code)}', this.value)">
                   ${opts}
                 </select>
@@ -167,6 +230,17 @@
           </article>`;
       })
       .join("");
+  }
+
+  async function seedDemoOrders() {
+    const res = await fetch("/api/admin/seed-demo", { method: "POST" });
+    if (!res.ok) {
+      notify("Gagal memuat data demo.");
+      return;
+    }
+    const data = await res.json();
+    notify(data.inserted ? `${data.inserted} contoh pesanan demo ditambahkan` : "Data demo sudah tersedia");
+    await Promise.all([loadOrders(), loadSummary(), loadLogs()]);
   }
 
   async function changeOrderStatus(code, status) {
@@ -180,19 +254,25 @@
       return;
     }
     notify(`Status ${code} diubah ke ${status}`);
-    await Promise.all([loadOrders(), loadSummary()]);
+    await Promise.all([loadOrders(), loadSummary(), loadLogs()]);
   }
 
-  async function deleteOrder(code) {
-    const res = await fetch(`/api/admin/orders/${encodeURIComponent(code)}`, {
-      method: "DELETE",
-    });
-    if (!res.ok) {
-      notify("Gagal menghapus pesanan.");
-      return;
-    }
-    notify(`Pesanan ${code} dihapus`);
-    await Promise.all([loadOrders(), loadSummary()]);
+  function deleteOrder(code) {
+    askConfirm(
+      "Hapus Pesanan?",
+      `Pesanan ${code} akan dihapus permanen dari database.`,
+      async () => {
+        const res = await fetch(`/api/admin/orders/${encodeURIComponent(code)}`, {
+          method: "DELETE",
+        });
+        if (!res.ok) {
+          notify("Gagal menghapus pesanan.");
+          return;
+        }
+        notify(`Pesanan ${code} dihapus`);
+        await Promise.all([loadOrders(), loadSummary(), loadLogs()]);
+      }
+    );
   }
 
   /* Catalog CRUD */
@@ -234,13 +314,25 @@
                 <small style="color:var(--muted)">/ ${esc(item.unit)}</small>
               </div>
               <div class="catActions">
+                <button type="button" class="btnSecondary mini" onclick="AdminApp.toggleCatalog(${item.id})">${item.active ? "Nonaktifkan" : "Aktifkan"}</button>
                 <button type="button" class="btnSecondary mini" onclick="AdminApp.openCatalogModal(${item.id})">Edit</button>
-                <button type="button" class="btnDanger mini" onclick="AdminApp.deleteCatalog(${item.id})">Hapus</button>
+                <button type="button" class="btnDanger mini" onclick="AdminApp.deleteCatalog(${item.id}, '${esc(item.name)}')">Hapus</button>
               </div>
             </div>
           </article>`
       )
       .join("");
+  }
+
+  async function toggleCatalog(id) {
+    const res = await fetch(`/api/admin/catalog/${id}/toggle`, { method: "PATCH" });
+    if (!res.ok) {
+      notify("Gagal mengubah status layanan.");
+      return;
+    }
+    const item = await res.json();
+    notify(`${item.name}: ${item.active ? "Aktif" : "Nonaktif"}`);
+    await Promise.all([loadCatalog(), loadSummary(), loadLogs()]);
   }
 
   function openCatalogModal(id) {
@@ -310,17 +402,23 @@
     }
     closeCatalogModal();
     notify(id ? "Layanan berhasil diperbarui" : "Layanan baru ditambahkan");
-    await Promise.all([loadCatalog(), loadSummary()]);
+    await Promise.all([loadCatalog(), loadSummary(), loadLogs()]);
   }
 
-  async function deleteCatalog(id) {
-    const res = await fetch(`/api/admin/catalog/${id}`, { method: "DELETE" });
-    if (!res.ok) {
-      notify("Gagal menghapus layanan.");
-      return;
-    }
-    notify("Layanan dihapus dari katalog");
-    await Promise.all([loadCatalog(), loadSummary()]);
+  function deleteCatalog(id, name) {
+    askConfirm(
+      "Hapus Layanan?",
+      `Layanan "${name}" akan dihapus permanen dari katalog.`,
+      async () => {
+        const res = await fetch(`/api/admin/catalog/${id}`, { method: "DELETE" });
+        if (!res.ok) {
+          notify("Gagal menghapus layanan.");
+          return;
+        }
+        notify("Layanan dihapus dari katalog");
+        await Promise.all([loadCatalog(), loadSummary(), loadLogs()]);
+      }
+    );
   }
 
   /* Checklist */
@@ -343,7 +441,7 @@
             </div>
             <div style="display:flex;gap:6px">
               <button type="button" class="btnSecondary mini" onclick="AdminApp.toggleCheck(${c.id}, ${!c.done})">${c.done ? "Batal selesai" : "Tandai selesai"}</button>
-              <button type="button" class="btnDanger mini" onclick="AdminApp.deleteCheck(${c.id})">Hapus</button>
+              <button type="button" class="btnDanger mini" onclick="AdminApp.deleteCheck(${c.id}, '${esc(c.task)}')">Hapus</button>
             </div>
           </div>`
       )
@@ -380,26 +478,67 @@
     await Promise.all([loadChecklist(), loadSummary()]);
   }
 
-  async function deleteCheck(id) {
-    await fetch(`/api/checklist/${id}`, { method: "DELETE" });
-    notify("Rutinitas dihapus");
-    await Promise.all([loadChecklist(), loadSummary()]);
+  function deleteCheck(id, task) {
+    askConfirm(
+      "Hapus Rutinitas?",
+      `Aktivitas "${task}" akan dihapus dari daftar hari ini.`,
+      async () => {
+        await fetch(`/api/checklist/${id}`, { method: "DELETE" });
+        notify("Rutinitas dihapus");
+        await Promise.all([loadChecklist(), loadSummary()]);
+      }
+    );
+  }
+
+  /* Audit Logs */
+  async function loadLogs() {
+    const res = await fetch("/api/admin/logs");
+    if (!res.ok) return;
+    logsData = await res.json();
+    const wrap = document.getElementById("adminLogsList");
+    if (!wrap) return;
+    if (!logsData.length) {
+      wrap.innerHTML = `<div class="emptyBox">Belum ada log aktivitas tercatat.</div>`;
+      return;
+    }
+    wrap.innerHTML = logsData
+      .map(
+        (l) => `
+          <div class="logRow">
+            <div>
+              <strong>${esc(l.action)}</strong>
+              ${l.detail ? `<span style="color:var(--ink-soft)"> — ${esc(l.detail)}</span>` : ""}
+            </div>
+            <span class="logTime">${esc(l.created)}</span>
+          </div>`
+      )
+      .join("");
   }
 
   async function refreshAll() {
-    await Promise.all([loadSummary(), loadOrders(), loadCatalog(), loadChecklist()]);
+    await Promise.all([loadSummary(), loadOrders(), loadCatalog(), loadChecklist(), loadLogs()]);
     notify("Data dashboard diperbarui");
   }
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      closeCatalogModal();
+      closeConfirm();
+    }
+  });
 
   window.AdminApp = {
     handleLogin,
     logout,
     togglePwd,
     switchTab,
+    jumpStatusFilter,
     loadOrders,
+    seedDemoOrders,
     changeOrderStatus,
     deleteOrder,
     renderCatalog,
+    toggleCatalog,
     openCatalogModal,
     closeCatalogModal,
     saveCatalog,
@@ -407,6 +546,9 @@
     addCheck,
     toggleCheck,
     deleteCheck,
+    loadLogs,
+    closeConfirm,
+    executeConfirm,
     refreshAll,
   };
 
@@ -415,5 +557,6 @@
     loadOrders();
     loadCatalog();
     loadChecklist();
+    loadLogs();
   }
 })();

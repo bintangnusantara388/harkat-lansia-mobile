@@ -342,6 +342,9 @@
         <h2 id="ordersModalTitle">Riwayat Pesanan</h2>
         <button type="button" class="closeBtn" onclick="Harkat.closeSheet('ordersModal')" aria-label="Tutup">×</button>
       </div>
+      <div class="orderSearchWrap">
+        <input id="orderHistorySearch" type="search" placeholder="Cari kode pesanan (HL-...) atau nama..." oninput="Harkat.renderOrdersList()" aria-label="Cari riwayat pesanan">
+      </div>
       <div id="orderList"></div>
     </div>
   </div>
