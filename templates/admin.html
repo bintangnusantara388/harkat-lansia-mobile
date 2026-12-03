@@ -146,7 +146,16 @@
       <div class="checkCard">
         <div class="panelBannerHead">
           <span>LAPORAN "SAYA KHAWATIR AYAH/IBU"</span>
-          <button type="button" class="btnSecondary mini" onclick="AdminApp.loadWorryChecks()">↻ Segarkan</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <select id="worryLevelFilter" class="filterSelect" style="padding:5px 9px;font-size:0.8rem" onchange="AdminApp.loadWorryChecks()" aria-label="Filter tingkat kondisi">
+              <option value="">Semua Tingkat</option>
+              <option value="PERLU TINDAKAN">PERLU TINDAKAN</option>
+              <option value="PERLU PERHATIAN">PERLU PERHATIAN</option>
+              <option value="AMAN">AMAN</option>
+            </select>
+            <a class="btnSecondary mini" href="/api/admin/worry-checks/export.csv">⬇ Ekspor CSV</a>
+            <button type="button" class="btnSecondary mini" onclick="AdminApp.loadWorryChecks()">↻ Segarkan</button>
+          </div>
         </div>
         <div id="adminWorryList">Memuat laporan kondisi...</div>
       </div>

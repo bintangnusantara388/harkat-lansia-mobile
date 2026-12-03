@@ -199,10 +199,10 @@
           </svg>
           <div class="ecoHub">
             <div class="ecoNodes left">
-              <div class="ecoNode"><span class="ecoCircle">👨‍👩‍👧</span><small>KELUARGA / ANAK</small></div>
-              <div class="ecoNode"><span class="ecoCircle">🩺</span><small>DOKTER &amp; PERAWAT</small></div>
-              <div class="ecoNode"><span class="ecoCircle">🧑‍⚕️</span><small>CAREGIVER</small></div>
-              <div class="ecoNode"><span class="ecoCircle">🏥</span><small>RS &amp; KLINIK</small></div>
+              <button type="button" class="ecoNode" onclick="Harkat.applyRole('Keluarga');Harkat.jump('worrySection','worry')"><span class="ecoCircle">👨‍👩‍👧</span><small>KELUARGA / ANAK</small></button>
+              <button type="button" class="ecoNode" onclick="Harkat.selectPillar('Health')"><span class="ecoCircle">🩺</span><small>DOKTER &amp; PERAWAT</small></button>
+              <button type="button" class="ecoNode" onclick="Harkat.selectPillar('Care')"><span class="ecoCircle">🧑‍⚕️</span><small>CAREGIVER</small></button>
+              <button type="button" class="ecoNode" onclick="Harkat.selectPillar('Health')"><span class="ecoCircle">🏥</span><small>RS &amp; KLINIK</small></button>
             </div>
             <div class="phoneHub">
               <div class="phoneTopBar"><span></span></div>
@@ -218,20 +218,20 @@
               <button type="button" class="phoneSos" onclick="Harkat.openSheet('emergencyModal')">🆘 EMERGENCY</button>
             </div>
             <div class="ecoNodes right">
-              <div class="ecoNode"><span class="ecoCircle">🏪</span><small>APOTEK &amp; LAB</small></div>
-              <div class="ecoNode"><span class="ecoCircle">🤝</span><small>KOMUNITAS &amp; RELAWAN</small></div>
-              <div class="ecoNode"><span class="ecoCircle">🏛️</span><small>PEMERINTAH</small></div>
-              <div class="ecoNode"><span class="ecoCircle">🎓</span><small>PERGURUAN TINGGI</small></div>
+              <button type="button" class="ecoNode" onclick="Harkat.selectPillar('Health')"><span class="ecoCircle">🏪</span><small>APOTEK &amp; LAB</small></button>
+              <button type="button" class="ecoNode" onclick="Harkat.selectPillar('Wellbeing')"><span class="ecoCircle">🤝</span><small>KOMUNITAS &amp; RELAWAN</small></button>
+              <button type="button" class="ecoNode" onclick="Harkat.selectPillar('Finance')"><span class="ecoCircle">🏛️</span><small>PEMERINTAH</small></button>
+              <button type="button" class="ecoNode" onclick="Harkat.jump('campusCard')"><span class="ecoCircle">🎓</span><small>PERGURUAN TINGGI</small></button>
             </div>
           </div>
         </div>
-        <div class="ecoBottomNode">
+        <button type="button" class="ecoBottomNode" onclick="Harkat.selectPillar('Daily Life')">
           <span class="ecoCircle">🚚</span>
           <div>
             <b>PENYEDIA LAYANAN</b>
             <small>Transportasi, Makanan, Laundry, Teknisi, dll.</small>
           </div>
-        </div>
+        </button>
       </div>
 
       <!-- Column 3: FITUR UNGGULAN "SAYA KHAWATIR AYAH/IBU" -->
@@ -289,7 +289,10 @@
           </div>
           <p class="worryAdvice" id="worryAdviceText" hidden></p>
 
-          <button type="submit" class="cta compactCta">Simpan Pengecekan</button>
+          <div class="worryBtnRow">
+            <button type="submit" class="cta compactCta">Simpan Pengecekan</button>
+            <button type="button" id="worryActionBtn" class="worryActionBtn" hidden onclick="Harkat.triggerWorryAction()"></button>
+          </div>
         </form>
         <div class="worryLastSaved" id="worryLastSaved"></div>
       </div>
@@ -455,7 +458,7 @@
         <div class="roadmapFoot">Integrasi: Puskesmas, BPJS, RS, Pemda, Komunitas, UMKM.</div>
       </article>
 
-      <article class="strategyCard">
+      <article class="strategyCard" id="campusCard">
         <div class="navyTitle"><span>PERAN PERGURUAN TINGGI</span></div>
         <p class="sIntro">Mengembangkan ekosistem lansia sebagai <strong>living laboratory</strong>:</p>
         <div class="campusTags">
@@ -645,10 +648,10 @@
       </div>
       <div class="sosCard">
         <div><b id="sosFamilyName">Anak / Keluarga Utama (Demo)</b><small>Kontak keluarga tersimpan lokal</small></div>
-        <span class="sosNum" id="sosFamilyPhone">0812-0000-0000</span>
+        <a class="sosNum" id="sosFamilyPhone" href="tel:081200000000">0812-0000-0000</a>
       </div>
-      <div class="sosCard"><div><b>Layanan Darurat Nasional</b><small>Panggilan darurat terpadu</small></div><span class="sosNum">112</span></div>
-      <div class="sosCard"><div><b>Ambulans / Kegawatdaruratan</b><small>PSC Kemenkes</small></div><span class="sosNum">119</span></div>
+      <div class="sosCard"><div><b>Layanan Darurat Nasional</b><small>Panggilan darurat terpadu</small></div><a class="sosNum" href="tel:112">112</a></div>
+      <div class="sosCard"><div><b>Ambulans / Kegawatdaruratan</b><small>PSC Kemenkes</small></div><a class="sosNum" href="tel:119">119</a></div>
       <form class="sheetForm" onsubmit="Harkat.saveSosContact(event)">
         <label>Nama kontak keluarga<input id="sosNameInput" required maxlength="80" placeholder="Nama anggota keluarga"></label>
         <label>Nomor telepon keluarga<input id="sosPhoneInput" type="tel" required maxlength="30" placeholder="08xxxxxxxxxx"></label>

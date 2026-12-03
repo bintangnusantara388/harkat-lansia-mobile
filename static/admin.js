@@ -497,7 +497,9 @@
 
   /* Worry Check-ins */
   async function loadWorryChecks() {
-    const res = await fetch("/api/admin/worry-checks");
+    const level = document.getElementById("worryLevelFilter")?.value || "";
+    const qs = level ? `?level=${encodeURIComponent(level)}` : "";
+    const res = await fetch(`/api/admin/worry-checks${qs}`);
     if (!res.ok) return;
     const items = await res.json();
     const wrap = document.getElementById("adminWorryList");

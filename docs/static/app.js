@@ -829,7 +829,12 @@
       phone: "0812-0000-0000",
     });
     document.getElementById("sosFamilyName").textContent = contact.name;
-    document.getElementById("sosFamilyPhone").textContent = contact.phone;
+    const phoneEl = document.getElementById("sosFamilyPhone");
+    phoneEl.textContent = contact.phone;
+    const dialDigits = String(contact.phone || "").replace(/[^\d+]/g, "");
+    if (phoneEl.tagName === "A") {
+      phoneEl.href = dialDigits ? `tel:${dialDigits}` : "#";
+    }
     document.getElementById("sosNameInput").value = contact.name;
     document.getElementById("sosPhoneInput").value = contact.phone;
   }
@@ -1087,15 +1092,42 @@
     setCell("fmAct", ans.activity ? "Ada" : "Belum", ans.activity ? "" : "warn");
   }
 
+  let lastWorryLevel = "AMAN";
+
   function previewWorryStatus() {
     const ans = readWorryInputs();
     const res = evaluateWorryLocal(ans);
+    lastWorryLevel = res.level;
     document.querySelectorAll(".triageItem").forEach((el) => {
       el.classList.toggle("active", el.dataset.level === res.level);
     });
     const adv = document.getElementById("worryAdviceText");
     if (adv) adv.textContent = res.recommendation;
+
+    const actionBtn = document.getElementById("worryActionBtn");
+    if (actionBtn) {
+      if (res.level === "PERLU TINDAKAN") {
+        actionBtn.hidden = false;
+        actionBtn.className = "worryActionBtn urgent";
+        actionBtn.textContent = "🆘 Buka Kontak Nakes / Darurat (112/119)";
+      } else if (res.level === "PERLU PERHATIAN") {
+        actionBtn.hidden = false;
+        actionBtn.className = "worryActionBtn";
+        actionBtn.textContent = "📞 Hubungi Orang Tua / Pesan Caregiver";
+      } else {
+        actionBtn.hidden = true;
+      }
+    }
+
     syncFamilyMiniCard(ans);
+  }
+
+  function triggerWorryAction() {
+    if (lastWorryLevel === "PERLU TINDAKAN") {
+      openSheet("emergencyModal");
+    } else if (lastWorryLevel === "PERLU PERHATIAN") {
+      selectPillar("Care");
+    }
   }
 
   function renderLatestWorryBadge(record) {
@@ -1225,6 +1257,7 @@
     saveAreaForm,
     pickAreaPreset,
     previewWorryStatus,
+    triggerWorryAction,
     submitWorryCheck,
     triggerLansiaAction,
   };

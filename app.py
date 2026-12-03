@@ -1235,11 +1235,69 @@ def admin_list_logs():
 @app.get("/api/admin/worry-checks")
 @admin_required
 def admin_list_worry_checks():
+    level_filter = request.args.get("level", "").strip()
     with closing(get_db()) as conn:
-        rows = conn.execute(
-            "SELECT * FROM worry_checks ORDER BY id DESC LIMIT 50"
-        ).fetchall()
+        if level_filter in ("AMAN", "PERLU PERHATIAN", "PERLU TINDAKAN"):
+            rows = conn.execute(
+                "SELECT * FROM worry_checks WHERE level=? ORDER BY id DESC LIMIT 100",
+                (level_filter,),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                "SELECT * FROM worry_checks ORDER BY id DESC LIMIT 100"
+            ).fetchall()
     return jsonify([dict(r) for r in rows])
+
+
+@app.get("/api/admin/worry-checks/export.csv")
+@admin_required
+def admin_export_worry_checks_csv():
+    with closing(get_db()) as conn:
+        rows = conn.execute("SELECT * FROM worry_checks ORDER BY id DESC").fetchall()
+
+    buf = io.StringIO()
+    buf.write("\ufeff")
+    writer = csv.writer(buf)
+    writer.writerow(
+        [
+            "ID",
+            "Waktu",
+            "Diperiksa Oleh",
+            "Status",
+            "Makan",
+            "Obat",
+            "Keluhan",
+            "Keluar Kamar",
+            "Komunikasi",
+            "Aktivitas",
+            "Rekomendasi",
+            "Catatan",
+        ]
+    )
+    for r in rows:
+        writer.writerow(
+            [
+                r["id"],
+                r["created"],
+                r["checked_by"],
+                r["level"],
+                "Sudah" if r["eaten"] else "Belum",
+                "Sudah" if r["medicine"] else "Belum",
+                "Ada" if r["complaint"] else "Tidak",
+                "Sudah" if r["left_room"] else "Belum",
+                "Sudah" if r["communicated"] else "Belum",
+                "Ada" if r["activity"] else "Belum",
+                r["recommendation"],
+                r["note"] or "",
+            ]
+        )
+
+    filename = f"harkat-lansia-kondisi-{today_str()}.csv"
+    return Response(
+        buf.getvalue(),
+        mimetype="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 
 
 @app.delete("/api/admin/worry-checks/<int:check_id>")

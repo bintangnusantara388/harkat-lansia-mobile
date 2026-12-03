@@ -15,10 +15,14 @@ def build():
     os.makedirs(DOCS_DIR, exist_ok=True)
     shutil.copytree(STATIC_SRC, STATIC_DST)
 
-    # Copy service worker to docs root so its scope covers the entire GitHub Pages subpath
+    # Copy service worker to docs root and adapt shell URLs for subpath hosting
     sw_src = os.path.join(STATIC_SRC, "sw.js")
     if os.path.exists(sw_src):
-        shutil.copyfile(sw_src, os.path.join(DOCS_DIR, "sw.js"))
+        with open(sw_src, "r", encoding="utf-8") as f:
+            sw_code = f.read()
+        sw_code = sw_code.replace('"/",', '"./",').replace('"/static/', '"./static/')
+        with open(os.path.join(DOCS_DIR, "sw.js"), "w", encoding="utf-8") as f:
+            f.write(sw_code)
 
     # Make manifest paths relative for subpath hosting on GitHub Pages
     manifest_path = os.path.join(STATIC_DST, "manifest.json")
