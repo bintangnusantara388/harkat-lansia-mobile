@@ -1056,6 +1056,21 @@
     };
   }
 
+  function syncFamilyMiniCard(ans) {
+    const setCell = (id, text, cls) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text;
+      el.className = cls || "";
+    };
+    setCell("fmEaten", ans.eaten ? "Sudah" : "Belum", ans.eaten ? "" : "warn");
+    setCell("fmMed", ans.medicine ? "Sudah" : "Belum", ans.medicine ? "" : "bad");
+    setCell("fmComp", ans.complaint ? "Ada" : "Tidak", ans.complaint ? "bad" : "");
+    setCell("fmRoom", ans.left_room ? "Sudah" : "Belum", ans.left_room ? "" : "warn");
+    setCell("fmComm", ans.communicated ? "Sudah" : "Belum", ans.communicated ? "" : "warn");
+    setCell("fmAct", ans.activity ? "Ada" : "Belum", ans.activity ? "" : "warn");
+  }
+
   function previewWorryStatus() {
     const ans = readWorryInputs();
     const res = evaluateWorryLocal(ans);
@@ -1064,6 +1079,7 @@
     });
     const adv = document.getElementById("worryAdviceText");
     if (adv) adv.textContent = res.recommendation;
+    syncFamilyMiniCard(ans);
   }
 
   function renderLatestWorryBadge(record) {
