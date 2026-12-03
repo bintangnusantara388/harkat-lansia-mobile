@@ -14,9 +14,9 @@
     Lansia: {
       icon: "👵",
       eyebrow: "MODE LANSIA • INTERFACE SEDERHANA",
-      title: "Hari yang tenang,<br><em>7 tombol utama &amp; mudah.</em>",
-      subtitle: "Gunakan 7 tombol utama: Kesehatan, Perawatan, Wellbeing, Keuangan, Harian, Keluarga, dan Emergency.",
-      tip: "Mode Lansia aktif: Panel 7 tombol besar (6 pilar + Emergency) siap digunakan & tombol A+ memperbesar teks.",
+      title: "Hari yang tenang,<br><em>tombol besar &amp; mudah.</em>",
+      subtitle: "Gunakan 4 tombol utama: Telepon Anak, Panggil Caregiver, Dokter, dan Emergency.",
+      tip: "Mode Lansia aktif: Panel 4 tombol besar tersedia di atas & tombol A+ siap memperbesar teks.",
     },
     Keluarga: {
       icon: "👨‍👩‍👧",
@@ -222,7 +222,8 @@
     document.getElementById("tabBtnDaily")?.classList.toggle("active", isDaily);
     document.getElementById("catalog")?.classList.toggle("active", !isDaily);
     document.getElementById("daily")?.classList.toggle("active", isDaily);
-    jump("workspace", isDaily ? "daily" : "catalog");
+    setActiveNav(isDaily ? "daily" : "catalog");
+    openSheet("workspaceModal");
   }
 
   /* Area */
@@ -1020,7 +1021,6 @@
 
   function setupScrollSpy() {
     const sections = [
-      { id: "workspace", nav: "catalog" },
       { id: "worrySection", nav: "worry" },
     ];
     let ticking = false;
