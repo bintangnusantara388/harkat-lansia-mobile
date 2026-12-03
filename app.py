@@ -3,17 +3,38 @@ import json
 import os
 import re
 import sqlite3
+import tempfile
 import uuid
 from contextlib import closing
 from datetime import datetime
 from flask import Flask, jsonify, render_template, request
 
-app = Flask(__name__)
-
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_DB = os.path.join(BASE_DIR, "data", "harkat.db")
-DB = os.environ.get("DATABASE_PATH", DEFAULT_DB)
-os.makedirs(os.path.dirname(os.path.abspath(DB)), exist_ok=True)
+app = Flask(
+    __name__,
+    template_folder=os.path.join(BASE_DIR, "templates"),
+    static_folder=os.path.join(BASE_DIR, "static"),
+)
+
+
+def resolve_db_path():
+    env_path = os.environ.get("DATABASE_PATH")
+    if env_path:
+        return env_path
+    if os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME"):
+        return os.path.join(tempfile.gettempdir(), "harkat.db")
+    local_dir = os.path.join(BASE_DIR, "data")
+    local_path = os.path.join(local_dir, "harkat.db")
+    try:
+        os.makedirs(local_dir, exist_ok=True)
+        if os.access(local_dir, os.W_OK):
+            return local_path
+    except OSError:
+        pass
+    return os.path.join(tempfile.gettempdir(), "harkat.db")
+
+
+DB = resolve_db_path()
 
 CATALOG = [
     {
@@ -203,40 +224,51 @@ VALID_TIME_SLOTS = {"Pagi", "Siang", "Sore", "Malam", "Fleksibel"}
 
 
 def get_db():
+    db_dir = os.path.dirname(os.path.abspath(DB))
+    if db_dir:
+        os.makedirs(db_dir, exist_ok=True)
     conn = sqlite3.connect(DB)
     conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA journal_mode=WAL")
+    try:
+        conn.execute("PRAGMA journal_mode=WAL")
+    except sqlite3.OperationalError:
+        pass
+    ensure_tables(conn)
     return conn
+
+
+def ensure_tables(conn):
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS orders(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            code TEXT,
+            name TEXT,
+            phone TEXT,
+            address TEXT,
+            items TEXT,
+            total INTEGER,
+            status TEXT,
+            created TEXT,
+            notes TEXT DEFAULT '',
+            role TEXT DEFAULT 'Keluarga',
+            area TEXT DEFAULT ''
+        )"""
+    )
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS checks(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user TEXT,
+            task TEXT,
+            done INTEGER DEFAULT 0,
+            day TEXT,
+            time_slot TEXT DEFAULT 'Pagi'
+        )"""
+    )
 
 
 def init_db():
     with closing(get_db()) as conn:
-        conn.execute(
-            """CREATE TABLE IF NOT EXISTS orders(
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                code TEXT,
-                name TEXT,
-                phone TEXT,
-                address TEXT,
-                items TEXT,
-                total INTEGER,
-                status TEXT,
-                created TEXT,
-                notes TEXT DEFAULT '',
-                role TEXT DEFAULT 'Keluarga',
-                area TEXT DEFAULT ''
-            )"""
-        )
-        conn.execute(
-            """CREATE TABLE IF NOT EXISTS checks(
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                user TEXT,
-                task TEXT,
-                done INTEGER DEFAULT 0,
-                day TEXT,
-                time_slot TEXT DEFAULT 'Pagi'
-            )"""
-        )
+        ensure_tables(conn)
 
         # Graceful migrations for existing SQLite databases
         order_cols = {

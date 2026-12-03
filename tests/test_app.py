@@ -113,6 +113,21 @@ class HarkatLansiaTestCase(unittest.TestCase):
         self.assertEqual(orders[0]["notes"], "Antar pagi jam 9")
         self.assertEqual(orders[0]["area"], "Sleman, DIY")
 
+    def test_vercel_env_uses_temp_dir(self):
+        prev_vercel = os.environ.get("VERCEL")
+        prev_db = os.environ.pop("DATABASE_PATH", None)
+        try:
+            os.environ["VERCEL"] = "1"
+            resolved = harkat_app.resolve_db_path()
+            self.assertTrue(resolved.startswith(tempfile.gettempdir()))
+        finally:
+            if prev_vercel is None:
+                os.environ.pop("VERCEL", None)
+            else:
+                os.environ["VERCEL"] = prev_vercel
+            if prev_db is not None:
+                os.environ["DATABASE_PATH"] = prev_db
+
     def test_static_pages_build(self):
         build_pages.build()
         index_file = os.path.join(build_pages.DOCS_DIR, "index.html")
