@@ -348,12 +348,18 @@
         <button type="button" class="userRoleCard" data-user-card="Lansia" onclick="Harkat.applyRole('Lansia')">
           <div class="userRoleTop"><span class="num">1</span><b>LANSIA</b></div>
           <p>Interface sederhana, tombol besar, mudah digunakan.</p>
-          <div class="miniIcons"><span>📞 Telepon Anak</span><span>🧑‍⚕️ Caregiver</span><span>🩺 Dokter</span><span class="redTag">🆘 Emergency</span></div>
+          <div class="lansiaMiniTiles">
+            <span class="tGreen">📞 Telepon Anak</span>
+            <span class="tTeal">🧑‍⚕️ Caregiver</span>
+            <span class="tBlue">🩺 Dokter</span>
+            <span class="tRed">🆘 Emergency</span>
+          </div>
         </button>
         <button type="button" class="userRoleCard" data-user-card="Keluarga" onclick="Harkat.applyRole('Keluarga')">
           <div class="userRoleTop"><span class="num">2</span><b>KELUARGA</b></div>
           <p>Dashboard ringkas untuk anak/cucu:</p>
           <div class="miniPhoneTable" id="familyMiniFeed">
+            <div class="miniPhoneHead"><span>❤️ Kondisi Hari Ini</span></div>
             <div><span>Sudah makan</span><b id="fmEaten">Sudah</b></div>
             <div><span>Minum obat</span><b id="fmMed">Sudah</b></div>
             <div><span>Ada keluhan</span><b id="fmComp">Tidak</b></div>

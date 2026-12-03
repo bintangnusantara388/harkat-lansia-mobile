@@ -120,6 +120,7 @@
       p.classList.toggle("active", p.id === `panel-${tabName}`);
     });
     if (tabName === "logs") loadLogs();
+    if (tabName === "worry") loadWorryChecks();
   }
 
   function jumpStatusFilter(status) {
@@ -140,11 +141,15 @@
     document.getElementById("kpiOrdersSub").textContent = `${s.active_orders} aktif • ${s.completed_orders} selesai`;
     document.getElementById("kpiRevenue").textContent = money(s.total_revenue);
     document.getElementById("kpiCatalog").textContent = `${s.active_catalog} / ${s.total_catalog}`;
-    const pct = s.today_checks_total ? Math.round((s.today_checks_done / s.today_checks_total) * 100) : 0;
-    document.getElementById("kpiChecks").textContent = `${pct}%`;
-    document.getElementById("kpiChecksSub").textContent = `${s.today_checks_done} dari ${s.today_checks_total} selesai hari ini`;
+    const kpiWorry = document.getElementById("kpiWorry");
+    if (kpiWorry) {
+      kpiWorry.textContent = s.worry_count ?? 0;
+      document.getElementById("kpiWorrySub").textContent = `${s.worry_alerts ?? 0} laporan perlu perhatian/tindakan`;
+    }
 
     document.getElementById("tabOrdersCount").textContent = s.total_orders;
+    const tabWorry = document.getElementById("tabWorryCount");
+    if (tabWorry) tabWorry.textContent = s.worry_count ?? 0;
     document.getElementById("tabCatalogCount").textContent = s.total_catalog;
     document.getElementById("tabChecksCount").textContent = s.today_checks_total;
     document.getElementById("tabLogsCount").textContent = s.logs_count ?? 0;
@@ -490,6 +495,61 @@
     );
   }
 
+  /* Worry Check-ins */
+  async function loadWorryChecks() {
+    const res = await fetch("/api/admin/worry-checks");
+    if (!res.ok) return;
+    const items = await res.json();
+    const wrap = document.getElementById("adminWorryList");
+    if (!wrap) return;
+    if (!items.length) {
+      wrap.innerHTML = `<div class="emptyBox">Belum ada laporan pengecekan kondisi ("Saya Khawatir Ayah/Ibu").</div>`;
+      return;
+    }
+    wrap.innerHTML = items
+      .map((w) => {
+        const cls = w.level === "PERLU TINDAKAN" ? "level-tindakan" : w.level === "PERLU PERHATIAN" ? "level-perhatian" : "";
+        const pillCls = w.level === "PERLU TINDAKAN" ? "statusPill batal" : w.level === "PERLU PERHATIAN" ? "statusPill proses" : "statusPill selesai";
+        return `
+          <div class="worryCardRow ${cls}">
+            <div style="flex:1;min-width:240px">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <span class="${pillCls}">${esc(w.level)}</span>
+                <span style="font-size:0.82rem;color:var(--muted)">${esc(w.created)} • Oleh ${esc(w.checked_by)}</span>
+              </div>
+              <p style="margin:7px 0 0;font-size:0.88rem;font-weight:600">${esc(w.recommendation)}</p>
+              ${w.note ? `<div style="margin-top:4px;font-size:0.83rem;color:var(--ink-soft)">📝 ${esc(w.note)}</div>` : ""}
+              <div class="worryIndicators">
+                <span>${w.eaten ? "✔" : "✕"} Makan</span>
+                <span>${w.medicine ? "✔" : "✕"} Obat</span>
+                <span>${w.complaint ? "⚠ Ada keluhan" : "✔ Tanpa keluhan"}</span>
+                <span>${w.left_room ? "✔" : "✕"} Keluar kamar</span>
+                <span>${w.communicated ? "✔" : "✕"} Komunikasi</span>
+                <span>${w.activity ? "✔" : "✕"} Aktivitas</span>
+              </div>
+            </div>
+            <button type="button" class="btnDanger mini" onclick="AdminApp.deleteWorryCheck(${w.id})">Hapus</button>
+          </div>`;
+      })
+      .join("");
+  }
+
+  function deleteWorryCheck(id) {
+    askConfirm(
+      "Hapus Laporan Kondisi?",
+      "Laporan pengecekan kondisi orang tua ini akan dihapus permanen.",
+      async () => {
+        const res = await fetch(`/api/admin/worry-checks/${id}`, { method: "DELETE" });
+        if (!res.ok) {
+          notify("Gagal menghapus laporan.");
+          return;
+        }
+        notify("Laporan kondisi dihapus");
+        await Promise.all([loadWorryChecks(), loadSummary(), loadLogs()]);
+      }
+    );
+  }
+
   /* Audit Logs */
   async function loadLogs() {
     const res = await fetch("/api/admin/logs");
@@ -516,7 +576,7 @@
   }
 
   async function refreshAll() {
-    await Promise.all([loadSummary(), loadOrders(), loadCatalog(), loadChecklist(), loadLogs()]);
+    await Promise.all([loadSummary(), loadOrders(), loadWorryChecks(), loadCatalog(), loadChecklist(), loadLogs()]);
     notify("Data dashboard diperbarui");
   }
 
@@ -546,6 +606,8 @@
     addCheck,
     toggleCheck,
     deleteCheck,
+    loadWorryChecks,
+    deleteWorryCheck,
     loadLogs,
     closeConfirm,
     executeConfirm,
@@ -555,6 +617,7 @@
   if (window.IS_ADMIN) {
     loadSummary();
     loadOrders();
+    loadWorryChecks();
     loadCatalog();
     loadChecklist();
     loadLogs();

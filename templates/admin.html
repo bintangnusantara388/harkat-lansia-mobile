@@ -17,13 +17,14 @@
     <div class="loginCard">
       <a class="brandRow" href="/">
         <span class="brandMark" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5A5.42 5.42 0 0 1 7.5 3c1.74 0 3.41.81 4.5 2.09A5.99 5.99 0 0 1 16.5 3 5.42 5.42 0 0 1 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          <svg width="26" height="26" viewBox="0 0 64 64">
+            <path d="M32 45.5S17 36.2 17 25.4A8.6 8.6 0 0 1 32 19.6a8.6 8.6 0 0 1 15 5.8c0 10.8-15 20.1-15 20.1Z" fill="#ffffff"/>
+            <path d="M11 39c0 8.5 7.8 14.5 17.5 15.8v-4.2C21.5 49.4 15.8 45 15.8 39H11Zm42 0c0 8.5-7.8 14.5-17.5 15.8v-4.2c7-1.2 12.7-5.6 12.7-11.6H53Z" fill="#a8e6c7"/>
           </svg>
         </span>
         <span>
           <b>HARKAT <i>LANSIA</i></b>
-          <small>Panel Administrasi</small>
+          <small>Orang Tua Terawat, Keluarga Tenang, Lansia Bermartabat</small>
         </span>
       </a>
 
@@ -56,13 +57,14 @@
     <div style="display:flex;align-items:center;gap:12px">
       <a class="brandRow" href="/admin">
         <span class="brandMark" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5A5.42 5.42 0 0 1 7.5 3c1.74 0 3.41.81 4.5 2.09A5.99 5.99 0 0 1 16.5 3 5.42 5.42 0 0 1 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          <svg width="24" height="24" viewBox="0 0 64 64">
+            <path d="M32 45.5S17 36.2 17 25.4A8.6 8.6 0 0 1 32 19.6a8.6 8.6 0 0 1 15 5.8c0 10.8-15 20.1-15 20.1Z" fill="#ffffff"/>
+            <path d="M11 39c0 8.5 7.8 14.5 17.5 15.8v-4.2C21.5 49.4 15.8 45 15.8 39H11Zm42 0c0 8.5-7.8 14.5-17.5 15.8v-4.2c7-1.2 12.7-5.6 12.7-11.6H53Z" fill="#a8e6c7"/>
           </svg>
         </span>
         <span>
           <b>HARKAT <i>LANSIA</i></b>
-          <small>Admin Dashboard</small>
+          <small>Family &amp; Operations Command Center</small>
         </span>
       </a>
       <span class="adminTag">ADMIN</span>
@@ -103,9 +105,9 @@
         <span>Produk &amp; jasa tampil di aplikasi</span>
       </article>
       <article class="kpi">
-        <small>Rutinitas Hari Ini</small>
-        <strong id="kpiChecks">0%</strong>
-        <span id="kpiChecksSub">0 dari 0 selesai hari ini</span>
+        <small>Cek Kondisi Orang Tua</small>
+        <strong id="kpiWorry">0</strong>
+        <span id="kpiWorrySub">0 laporan perlu perhatian/tindakan</span>
       </article>
     </section>
 
@@ -113,6 +115,7 @@
 
     <div class="tabs" role="tablist">
       <button type="button" class="tabBtn active" data-tab="orders" onclick="AdminApp.switchTab('orders')">📦 Pesanan <span class="tabBadge" id="tabOrdersCount">0</span></button>
+      <button type="button" class="tabBtn" data-tab="worry" onclick="AdminApp.switchTab('worry')">🩺 Cek Kondisi <span class="tabBadge" id="tabWorryCount">0</span></button>
       <button type="button" class="tabBtn" data-tab="catalog" onclick="AdminApp.switchTab('catalog')">🛍️ Katalog <span class="tabBadge" id="tabCatalogCount">0</span></button>
       <button type="button" class="tabBtn" data-tab="checks" onclick="AdminApp.switchTab('checks')">📋 Rutinitas <span class="tabBadge" id="tabChecksCount">0</span></button>
       <button type="button" class="tabBtn" data-tab="logs" onclick="AdminApp.switchTab('logs')">🕒 Log Aktivitas <span class="tabBadge" id="tabLogsCount">0</span></button>
@@ -136,6 +139,17 @@
         </div>
       </div>
       <div id="adminOrderList" class="orderList">Memuat pesanan...</div>
+    </section>
+
+    <!-- Worry Check-in Panel -->
+    <section class="panel" id="panel-worry">
+      <div class="checkCard">
+        <div class="panelBannerHead">
+          <span>LAPORAN "SAYA KHAWATIR AYAH/IBU"</span>
+          <button type="button" class="btnSecondary mini" onclick="AdminApp.loadWorryChecks()">↻ Segarkan</button>
+        </div>
+        <div id="adminWorryList">Memuat laporan kondisi...</div>
+      </div>
     </section>
 
     <!-- Catalog Panel -->

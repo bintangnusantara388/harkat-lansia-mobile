@@ -839,6 +839,7 @@ def admin_summary():
         order_rows = conn.execute("SELECT status, total FROM orders").fetchall()
         catalog_rows = conn.execute("SELECT active FROM catalog_items").fetchall()
         check_rows = conn.execute("SELECT done FROM checks WHERE day=?", (day,)).fetchall()
+        worry_rows = conn.execute("SELECT level FROM worry_checks").fetchall()
         logs_count = conn.execute("SELECT COUNT(*) FROM admin_logs").fetchone()[0]
 
     total_orders = len(order_rows)
@@ -858,6 +859,9 @@ def admin_summary():
     today_checks_total = len(check_rows)
     today_checks_done = sum(1 for r in check_rows if r["done"])
 
+    worry_count = len(worry_rows)
+    worry_alerts = sum(1 for r in worry_rows if r["level"] != "AMAN")
+
     return jsonify(
         total_orders=total_orders,
         active_orders=active_orders,
@@ -868,6 +872,8 @@ def admin_summary():
         active_catalog=active_catalog,
         today_checks_total=today_checks_total,
         today_checks_done=today_checks_done,
+        worry_count=worry_count,
+        worry_alerts=worry_alerts,
         logs_count=logs_count,
         is_vercel=bool(os.environ.get("VERCEL")),
     )
@@ -1224,6 +1230,28 @@ def admin_list_logs():
             "SELECT * FROM admin_logs ORDER BY id DESC LIMIT 50"
         ).fetchall()
     return jsonify([dict(r) for r in rows])
+
+
+@app.get("/api/admin/worry-checks")
+@admin_required
+def admin_list_worry_checks():
+    with closing(get_db()) as conn:
+        rows = conn.execute(
+            "SELECT * FROM worry_checks ORDER BY id DESC LIMIT 50"
+        ).fetchall()
+    return jsonify([dict(r) for r in rows])
+
+
+@app.delete("/api/admin/worry-checks/<int:check_id>")
+@admin_required
+def admin_delete_worry_check(check_id):
+    with closing(get_db()) as conn:
+        cur = conn.execute("DELETE FROM worry_checks WHERE id=?", (check_id,))
+        conn.commit()
+        if cur.rowcount == 0:
+            return jsonify(error="Laporan kondisi tidak ditemukan."), 404
+    log_admin_action("Hapus Laporan Kondisi", f"ID #{check_id}")
+    return jsonify(ok=True, id=check_id)
 
 
 @app.get("/health")

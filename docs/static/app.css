@@ -1,17 +1,19 @@
 :root {
+  --navy: #1b3554;
+  --navy-deep: #12263f;
   --teal: #075b59;
   --teal-dark: #054442;
   --teal-mid: #0b7770;
   --sage: #37885f;
   --mint: #e6f4ee;
-  --mint-soft: #f3faf6;
+  --mint-soft: #f2f9f6;
   --cream: #fbf8f1;
   --surface: #ffffff;
-  --bg: #f9fbfa;
-  --ink: #1a2e30;
-  --ink-soft: #4e6366;
-  --muted: #66787b;
-  --line: #e2ebe7;
+  --bg: #eef4f6;
+  --ink: #172b3a;
+  --ink-soft: #445968;
+  --muted: #607482;
+  --line: #d9e4e8;
   --red: #c93838;
   --red-soft: #fff1f1;
   --amber: #b45309;
@@ -20,10 +22,10 @@
   --blue-soft: #eaf2fc;
   --radius-sm: 12px;
   --radius-md: 16px;
-  --radius-lg: 22px;
-  --shadow-sm: 0 2px 10px rgba(7, 91, 89, 0.06);
-  --shadow-md: 0 10px 30px rgba(7, 91, 89, 0.09);
-  --shadow-lg: 0 18px 48px rgba(10, 42, 41, 0.18);
+  --radius-lg: 20px;
+  --shadow-sm: 0 2px 10px rgba(27, 53, 84, 0.06);
+  --shadow-md: 0 10px 28px rgba(27, 53, 84, 0.09);
+  --shadow-lg: 0 18px 46px rgba(18, 38, 63, 0.18);
   --font-scale: 1;
 }
 
@@ -251,42 +253,42 @@ main {
   flex-shrink: 0;
 }
 
-/* Hero Welcome */
+/* Hero Welcome (Poster Top Banner) */
 .welcome {
   margin: 14px 0 14px;
-  background: linear-gradient(125deg, #e5f5ee 0%, #f6f8ec 58%, #fbf5e8 100%);
-  border: 1px solid #dcece4;
+  background: linear-gradient(115deg, #ffffff 0%, #f3f9f6 55%, #eef6f9 100%);
+  border: 1.5px solid #d4e3e8;
   border-radius: var(--radius-lg);
-  padding: 26px 26px;
+  padding: 24px 26px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 20px;
   position: relative;
   overflow: hidden;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-md);
 }
 
 .eyebrow {
-  font-size: 0.75rem;
-  letter-spacing: 1.4px;
+  font-size: 0.74rem;
+  letter-spacing: 1.3px;
   font-weight: 800;
-  color: var(--teal-mid);
+  color: var(--teal);
   text-transform: uppercase;
   display: inline-block;
 }
 
 h1 {
-  font-size: clamp(1.65rem, 3.6vw, 2.35rem);
+  font-size: clamp(1.6rem, 3.3vw, 2.2rem);
   line-height: 1.15;
-  letter-spacing: -0.03em;
-  margin: 8px 0 10px;
-  color: #133536;
+  letter-spacing: -0.025em;
+  margin: 7px 0 10px;
+  color: var(--navy);
 }
 
 h1 em {
   font-style: normal;
-  color: var(--sage);
+  color: var(--teal);
 }
 
 .welcome p {
@@ -1898,8 +1900,9 @@ h1 em {
 
 .pillarCard {
   border: 1.5px solid var(--line);
+  border-left-width: 4px;
   border-radius: 13px;
-  background: var(--bg);
+  background: #ffffff;
   padding: 11px;
   display: flex;
   gap: 10px;
@@ -1912,7 +1915,6 @@ h1 em {
 .pillarCard:hover {
   transform: translateY(-1px);
   box-shadow: var(--shadow-sm);
-  background: #fff;
 }
 
 .pillarCard.active {
@@ -1924,19 +1926,33 @@ h1 em {
 .pillarBadgeIcon {
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 1.3rem;
+  font-size: 1.25rem;
   flex-shrink: 0;
 }
 
-.p-health .pillarBadgeIcon { background: #ffe5e8; }
-.p-care .pillarBadgeIcon { background: #ffeed9; }
-.p-wellbeing .pillarBadgeIcon { background: #fef5cf; }
-.p-finance .pillarBadgeIcon { background: #e1f4e8; }
-.p-daily .pillarBadgeIcon { background: #e3efff; }
-.p-family .pillarBadgeIcon { background: #efe8ff; }
+.p-health { border-left-color: #e65b5b; }
+.p-care { border-left-color: #eb8a3e; }
+.p-wellbeing { border-left-color: #eab308; }
+.p-finance { border-left-color: #22a06b; }
+.p-daily { border-left-color: #3b82f6; }
+.p-family { border-left-color: #7c5dfa; }
+
+.p-health .pillarBadgeIcon { background: #fde6e8; }
+.p-care .pillarBadgeIcon { background: #ffedd5; }
+.p-wellbeing .pillarBadgeIcon { background: #fef3c7; }
+.p-finance .pillarBadgeIcon { background: #dcfce7; }
+.p-daily .pillarBadgeIcon { background: #dbeafe; }
+.p-family .pillarBadgeIcon { background: #ede9fe; }
+
+.p-health b { color: #b91c1c; }
+.p-care b { color: #c2410c; }
+.p-wellbeing b { color: #a16207; }
+.p-finance b { color: #15803d; }
+.p-daily b { color: #1d4ed8; }
+.p-family b { color: #6d28d9; }
 
 .pillarCard b {
   display: block;
@@ -2071,25 +2087,39 @@ h1 em {
 
 .phoneMiniGrid button {
   border: 1px solid var(--line);
-  background: var(--mint-soft);
+  background: #f8fbfc;
   border-radius: 10px;
-  padding: 7px 4px;
+  padding: 8px 4px;
   font-size: 0.66rem;
   font-weight: 700;
-  color: #1b3554;
+  color: var(--navy);
   display: grid;
   justify-items: center;
-  gap: 2px;
+  gap: 3px;
+  transition: transform 0.12s, border-color 0.12s;
 }
 
 .phoneMiniGrid button:hover {
-  background: var(--mint);
+  transform: translateY(-1px);
   border-color: var(--teal-mid);
+  background: var(--mint-soft);
 }
 
 .phoneMiniGrid button span {
-  font-size: 1.05rem;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: 0.95rem;
 }
+
+.phoneMiniGrid button:nth-child(1) span { background: #fde6e8; }
+.phoneMiniGrid button:nth-child(2) span { background: #ffedd5; }
+.phoneMiniGrid button:nth-child(3) span { background: #fef3c7; }
+.phoneMiniGrid button:nth-child(4) span { background: #dcfce7; }
+.phoneMiniGrid button:nth-child(5) span { background: #dbeafe; }
+.phoneMiniGrid button:nth-child(6) span { background: #ede9fe; }
 
 .phoneSos {
   width: 100%;
@@ -2381,21 +2411,52 @@ h1 em {
   color: var(--red);
 }
 
-.miniPhoneTable {
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  padding: 8px 10px;
+.lansiaMiniTiles {
   display: grid;
-  gap: 4px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
   margin-top: auto;
 }
 
-.miniPhoneTable div {
+.lansiaMiniTiles span {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #fff;
+  border-radius: 8px;
+  padding: 6px 7px;
+  text-align: center;
+}
+
+.lansiaMiniTiles .tGreen { background: #1e8e5a; }
+.lansiaMiniTiles .tTeal { background: #0f766e; }
+.lansiaMiniTiles .tBlue { background: #2563eb; }
+.lansiaMiniTiles .tRed { background: #c93838; }
+
+.miniPhoneTable {
+  background: #ffffff;
+  border: 3px solid #1e2d3b;
+  border-radius: 14px;
+  overflow: hidden;
+  display: grid;
+  margin-top: auto;
+}
+
+.miniPhoneHead {
+  background: var(--navy);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 5px 9px;
+  letter-spacing: 0.3px;
+}
+
+.miniPhoneTable > div:not(.miniPhoneHead) {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
+  padding: 4px 9px;
+  border-top: 1px solid #eef3f5;
 }
 
 .miniPhoneTable span {

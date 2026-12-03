@@ -287,6 +287,23 @@ class HarkatLansiaTestCase(unittest.TestCase):
         self.assertEqual(len(history), 3)
         self.assertEqual(history[0]["level"], "PERLU TINDAKAN")
 
+        # Admin can inspect and delete worry checks
+        self.assertEqual(self.client.get("/api/admin/worry-checks").status_code, 401)
+        self.assertEqual(
+            self.client.post("/api/admin/login", json={"password": harkat_app.get_admin_password()}).status_code,
+            200,
+        )
+        admin_worry = self.client.get("/api/admin/worry-checks").get_json()
+        self.assertEqual(len(admin_worry), 3)
+        summary = self.client.get("/api/admin/summary").get_json()
+        self.assertEqual(summary["worry_count"], 3)
+        self.assertEqual(summary["worry_alerts"], 2)
+        self.assertEqual(
+            self.client.delete(f"/api/admin/worry-checks/{admin_worry[0]['id']}").status_code,
+            200,
+        )
+        self.assertEqual(len(self.client.get("/api/admin/worry-checks").get_json()), 2)
+
     def test_static_pages_build(self):
         build_pages.build()
         index_file = os.path.join(build_pages.DOCS_DIR, "index.html")
