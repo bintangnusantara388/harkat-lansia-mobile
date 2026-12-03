@@ -33,7 +33,7 @@ class HarkatLansiaTestCase(unittest.TestCase):
         self.assertIn("SAYA KHAWATIR AYAH/IBU", body)
         self.assertIn("6 PILAR LAYANAN", body)
         self.assertIn("4 JENIS PENGGUNA", body)
-        self.assertIn("6 TOMBOL BESAR MUDAH DIGUNAKAN", body)
+        self.assertIn("7 TOMBOL UTAMA MUDAH DIGUNAKAN", body)
         self.assertIn("MENJAGA MEREKA YANG DAHULU MENJAGA KITA", body)
 
     def test_catalog_covers_all_six_pillars(self):

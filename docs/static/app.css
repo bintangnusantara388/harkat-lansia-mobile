@@ -190,12 +190,27 @@ main { max-width: 1240px; margin: 0 auto; padding: 14px 16px 0; display: grid; g
 }
 .bigBtn span { font-size: 1.75rem; }
 .bigBtn b { font-size: 0.84rem; line-height: 1.2; }
+.bigBtn.coral { background: #dc4c54; }
+.bigBtn.orange { background: #e07b28; }
+.bigBtn.gold { background: #c99210; }
 .bigBtn.green { background: #1e8e5a; }
-.bigBtn.teal { background: #0f766e; }
 .bigBtn.blue { background: #2563eb; }
-.bigBtn.orange { background: #d97706; }
 .bigBtn.purple { background: #6d28d9; }
-.bigBtn.red { background: #c93838; }
+.bigBtnSos {
+  margin-top: 10px;
+  width: 100%;
+  border: 0;
+  border-radius: 13px;
+  padding: 13px 16px;
+  background: var(--red);
+  color: #fff;
+  font-size: 0.94rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  letter-spacing: 0.5px;
+}
 
 /* Navy Poster Banner Header */
 .navyTitle, .sectionBannerHead {
@@ -446,13 +461,15 @@ main { max-width: 1240px; margin: 0 auto; padding: 14px 16px 0; display: grid; g
 .userRoleCard p { margin: 0; font-size: 0.78rem; color: var(--muted); }
 
 .lansiaMiniTiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; margin-top: auto; }
-.lansiaMiniTiles button { border: 0; font-size: 0.68rem; font-weight: 700; color: #fff; border-radius: 7px; padding: 6px 5px; }
+.lansiaMiniTiles button { border: 0; font-size: 0.67rem; font-weight: 700; color: #fff; border-radius: 7px; padding: 5px 4px; }
+.lansiaMiniTiles .tCoral { background: #dc4c54; }
+.lansiaMiniTiles .tOrange { background: #e07b28; }
+.lansiaMiniTiles .tGold { background: #c99210; }
 .lansiaMiniTiles .tGreen { background: #1e8e5a; }
-.lansiaMiniTiles .tTeal { background: #0f766e; }
 .lansiaMiniTiles .tBlue { background: #2563eb; }
-.lansiaMiniTiles .tOrange { background: #d97706; }
 .lansiaMiniTiles .tPurple { background: #6d28d9; }
 .lansiaMiniTiles .tRed { background: #c93838; }
+.lansiaMiniTiles .tWide { grid-column: 1 / -1; border-radius: 999px; padding: 6px; letter-spacing: 0.3px; }
 
 .miniPhoneTable { background: #fff; border: 3px solid #1e2d3b; border-radius: 12px; overflow: hidden; display: grid; margin-top: auto; }
 .miniPhoneHead { background: var(--navy); color: #fff; font-size: 0.65rem; font-weight: 800; padding: 4px 8px; }

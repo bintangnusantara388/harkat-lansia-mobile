@@ -77,28 +77,31 @@
     <!-- Lansia Mode Big-Button Interface (appears cleanly only when role = Lansia) -->
     <section class="lansiaDock" id="lansiaDock" hidden>
       <div class="sectionBannerHead">
-        <span>MODE LANSIA — 6 TOMBOL BESAR MUDAH DIGUNAKAN</span>
+        <span>MODE LANSIA — 7 TOMBOL UTAMA MUDAH DIGUNAKAN</span>
       </div>
       <div class="lansiaBigGrid">
-        <button type="button" class="bigBtn green" onclick="Harkat.triggerLansiaAction('anak')">
-          <span>📞</span><b>TELEPON ANAK</b>
+        <button type="button" class="bigBtn coral" onclick="Harkat.selectPillar('Health')">
+          <span>❤️</span><b>KESEHATAN</b>
         </button>
-        <button type="button" class="bigBtn teal" onclick="Harkat.setFilter('Jasa');Harkat.openWorkspace('catalog')">
-          <span>🧑‍⚕️</span><b>PANGGIL CAREGIVER</b>
+        <button type="button" class="bigBtn orange" onclick="Harkat.selectPillar('Care')">
+          <span>🏡</span><b>PERAWATAN</b>
         </button>
-        <button type="button" class="bigBtn blue" onclick="Harkat.selectPillar('Health')">
-          <span>🩺</span><b>DOKTER</b>
+        <button type="button" class="bigBtn gold" onclick="Harkat.selectPillar('Wellbeing')">
+          <span>🌼</span><b>WELLBEING</b>
         </button>
-        <button type="button" class="bigBtn orange" onclick="Harkat.setFilter('Belanja');Harkat.openWorkspace('catalog')">
-          <span>🛒</span><b>BELANJA &amp; OBAT</b>
+        <button type="button" class="bigBtn green" onclick="Harkat.selectPillar('Finance')">
+          <span>🛡️</span><b>KEUANGAN</b>
         </button>
-        <button type="button" class="bigBtn purple" onclick="Harkat.openWorkspace('daily')">
-          <span>📋</span><b>AKTIVITAS HARIAN</b>
+        <button type="button" class="bigBtn blue" onclick="Harkat.selectPillar('Daily Life')">
+          <span>🛒</span><b>HARIAN</b>
         </button>
-        <button type="button" class="bigBtn red" onclick="Harkat.openSheet('emergencyModal')">
-          <span>🆘</span><b>EMERGENCY</b>
+        <button type="button" class="bigBtn purple" onclick="Harkat.triggerLansiaAction('anak')">
+          <span>👨‍👩‍👧</span><b>KELUARGA</b>
         </button>
       </div>
+      <button type="button" class="bigBtnSos" onclick="Harkat.openSheet('emergencyModal')">
+        <span>🆘</span><b>EMERGENCY — BANTUAN DARURAT</b>
+      </button>
     </section>
 
     <!-- Poster 3-Column Core: 6 PILAR LAYANAN | EKOSISTEM HARKAT LANSIA | SAYA KHAWATIR AYAH/IBU -->
@@ -298,14 +301,15 @@
       <div class="users4Grid">
         <div class="userRoleCard" data-user-card="Lansia" onclick="Harkat.applyRole('Lansia')">
           <div class="userRoleTop"><span class="num">1</span><b>LANSIA</b></div>
-          <p>Interface sederhana, 6 tombol besar, mudah digunakan.</p>
+          <p>Interface sederhana, 7 tombol besar, mudah digunakan.</p>
           <div class="lansiaMiniTiles">
-            <button type="button" class="tGreen" onclick="event.stopPropagation();Harkat.triggerLansiaAction('anak')">📞 Anak</button>
-            <button type="button" class="tTeal" onclick="event.stopPropagation();Harkat.setFilter('Jasa');Harkat.openWorkspace('catalog')">🧑‍⚕️ Caregiver</button>
-            <button type="button" class="tBlue" onclick="event.stopPropagation();Harkat.selectPillar('Health')">🩺 Dokter</button>
-            <button type="button" class="tOrange" onclick="event.stopPropagation();Harkat.setFilter('Belanja');Harkat.openWorkspace('catalog')">🛒 Belanja</button>
-            <button type="button" class="tPurple" onclick="event.stopPropagation();Harkat.openWorkspace('daily')">📋 Aktivitas</button>
-            <button type="button" class="tRed" onclick="event.stopPropagation();Harkat.openSheet('emergencyModal')">🆘 Emergency</button>
+            <button type="button" class="tCoral" onclick="event.stopPropagation();Harkat.selectPillar('Health')">❤️ Kesehatan</button>
+            <button type="button" class="tOrange" onclick="event.stopPropagation();Harkat.selectPillar('Care')">🏡 Perawatan</button>
+            <button type="button" class="tGold" onclick="event.stopPropagation();Harkat.selectPillar('Wellbeing')">🌼 Wellbeing</button>
+            <button type="button" class="tGreen" onclick="event.stopPropagation();Harkat.selectPillar('Finance')">🛡️ Keuangan</button>
+            <button type="button" class="tBlue" onclick="event.stopPropagation();Harkat.selectPillar('Daily Life')">🛒 Harian</button>
+            <button type="button" class="tPurple" onclick="event.stopPropagation();Harkat.triggerLansiaAction('anak')">👨‍👩‍👧 Keluarga</button>
+            <button type="button" class="tRed tWide" onclick="event.stopPropagation();Harkat.openSheet('emergencyModal')">🆘 EMERGENCY</button>
           </div>
         </div>
 
@@ -584,7 +588,7 @@
       <div class="roleGrid">
         <button type="button" class="roleOption" data-role="Lansia" onclick="Harkat.applyRole('Lansia');Harkat.closeSheet('roleModal')">
           <span class="roleOptionIcon">👵</span>
-          <div><b>1. Lansia</b><small>Interface sederhana dengan 6 tombol besar (Anak, Caregiver, Dokter, Belanja, Aktivitas, SOS).</small></div>
+          <div><b>1. Lansia</b><small>Interface sederhana dengan 7 tombol besar (6 pilar layanan + tombol Emergency).</small></div>
         </button>
         <button type="button" class="roleOption" data-role="Keluarga" onclick="Harkat.applyRole('Keluarga');Harkat.closeSheet('roleModal')">
           <span class="roleOptionIcon">👨‍👩‍👧</span>
