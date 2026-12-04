@@ -13,31 +13,27 @@
   const ROLE_CONFIG = {
     Lansia: {
       icon: "👵",
-      eyebrow: "MODE LANSIA • INTERFACE SEDERHANA",
-      title: "Hari yang tenang,<br><em>tombol besar &amp; mudah.</em>",
-      subtitle: "Gunakan 4 tombol utama: Telepon Anak, Panggil Caregiver, Dokter, dan Emergency.",
-      tip: "Mode Lansia aktif: Panel 4 tombol besar tersedia di atas & tombol A+ siap memperbesar teks.",
+      eyebrow: "SELAMAT DATANG",
+      title: "Merawat orang tua,<br><em>lebih mudah bersama.</em>",
+      subtitle: "Semua dukungan untuk lansia dalam satu aplikasi.",
     },
     Keluarga: {
       icon: "👨‍👩‍👧",
-      eyebrow: "MODE KELUARGA • FAMILY COMMAND CENTER",
-      title: "Platform Ekosistem Terpadu untuk<br><em>Kehidupan Orang Tua Usia Lanjut</em>",
-      subtitle: "HARKAT LANSIA menghubungkan orang tua, keluarga, caregiver, tenaga kesehatan, komunitas, dan penyedia layanan dalam satu ekosistem agar tetap sehat, aman, aktif, dan bermartabat.",
-      tip: "Pantau kondisi orang tua lewat fitur 'Saya Khawatir Ayah/Ibu', checklist harian, dan pesan kebutuhan.",
+      eyebrow: "SELAMAT DATANG",
+      title: "Merawat orang tua,<br><em>lebih mudah bersama.</em>",
+      subtitle: "Semua dukungan untuk lansia dalam satu aplikasi.",
     },
     Caregiver: {
       icon: "🧑‍⚕️",
-      eyebrow: "MODE CAREGIVER • PENDAMPINGAN HARIAN",
+      eyebrow: "MODE CAREGIVER",
       title: "Dampingi dengan hati,<br><em>tercatat lebih rapi.</em>",
-      subtitle: "Terima tugas pendampingan, isi laporan harian, dan perbarui progres kondisi orang tua untuk keluarga.",
-      tip: "Di mode Caregiver, Anda dapat memperbarui checklist harian dan status pesanan pada Riwayat Pesanan.",
+      subtitle: "Kelola checklist pendampingan harian dan status layanan.",
     },
     Provider: {
       icon: "🏥",
-      eyebrow: "MODE MITRA / PROVIDER",
+      eyebrow: "MODE PROVIDER",
       title: "Layanan terpercaya,<br><em>keluarga lebih tenang.</em>",
-      subtitle: "Dokter, perawat, rumah sakit, apotek, transportasi, dan katering terhubung melayani kebutuhan lansia.",
-      tip: "Buka menu Pesanan untuk memproses, mengirim, atau menyelesaikan pesanan demo.",
+      subtitle: "Pantau pesanan masuk dan ubah status layanan.",
     },
   };
 
@@ -90,9 +86,9 @@
   }
 
   let cart = loadJSON(STORAGE_KEYS.cart, []);
-  let role = localStorage.getItem(STORAGE_KEYS.role) || "Keluarga";
-  if (!ROLE_CONFIG[role]) role = "Keluarga";
-  let area = localStorage.getItem(STORAGE_KEYS.area) || "Yogyakarta & Sekitarnya";
+  let role = localStorage.getItem(STORAGE_KEYS.role) || "Lansia";
+  if (!ROLE_CONFIG[role]) role = "Lansia";
+  let area = localStorage.getItem(STORAGE_KEYS.area) || "Lokasi keluarga";
   let filterGroup = "Semua";
   let filterPillar = "";
   let checklistItems = [];
@@ -167,6 +163,9 @@
     if (btn) {
       btn.classList.toggle("active", enabled);
       btn.setAttribute("aria-pressed", String(enabled));
+      if (btn.classList.contains("textBtnToggle")) {
+        btn.textContent = enabled ? "Aktif (Normal)" : "Aktifkan A+";
+      }
     }
     localStorage.setItem(STORAGE_KEYS.largeText, enabled ? "1" : "0");
   }
@@ -194,36 +193,21 @@
     };
 
     setText("roleName", role);
-    setText("greeting", `${getGreetingPrefix()} • ${cfg.eyebrow}`);
+    setText("greeting", cfg.eyebrow);
     setHtml("heroTitle", cfg.title);
     setText("heroSub", cfg.subtitle);
-    setText("roleStripBadge", `${cfg.icon} ${role}`);
-    setText("roleStripTip", cfg.tip);
 
     document.querySelectorAll(".roleOption").forEach((opt) => {
       opt.classList.toggle("active", opt.dataset.role === role);
     });
-    document.querySelectorAll(".userRoleCard").forEach((card) => {
-      card.classList.toggle("active", card.dataset.userCard === role);
-    });
-    const lansiaDock = document.getElementById("lansiaDock");
-    if (lansiaDock) {
-      lansiaDock.hidden = role !== "Lansia";
-    }
 
     if (!silent) {
-      notify(`Beralih ke mode demo: ${role}`);
+      notify(`Mode demo: ${role}`);
     }
   }
 
   function openWorkspace(tab) {
-    const isDaily = tab === "daily";
-    document.getElementById("tabBtnCatalog")?.classList.toggle("active", !isDaily);
-    document.getElementById("tabBtnDaily")?.classList.toggle("active", isDaily);
-    document.getElementById("catalog")?.classList.toggle("active", !isDaily);
-    document.getElementById("daily")?.classList.toggle("active", isDaily);
-    setActiveNav(isDaily ? "daily" : "catalog");
-    openSheet("workspaceModal");
+    jump(tab === "daily" ? "daily" : "catalog");
   }
 
   /* Area */
@@ -251,16 +235,12 @@
 
   function selectPillar(pillarKey) {
     filterPillar = filterPillar === pillarKey ? "" : pillarKey;
-    document.querySelectorAll(".pillar, .pillarCard, .pillarRow").forEach((card) => {
+    document.querySelectorAll(".pillar").forEach((card) => {
       card.classList.toggle("active", card.dataset.pillar === filterPillar);
     });
-    const resetLink = document.getElementById("resetPillarBtn");
-    if (resetLink) {
-      resetLink.hidden = !filterPillar;
-    }
     renderCatalog();
     if (filterPillar) {
-      openWorkspace("catalog");
+      jump("catalog");
     }
   }
 
@@ -303,15 +283,15 @@
       filtered.sort((a, b) => (a.price === 0 ? -1 : 1) - (b.price === 0 ? -1 : 1) || a.price - b.price);
     }
 
-    document.getElementById("resultCount").textContent = `${filtered.length} layanan tersedia`;
+    const resCountEl = document.getElementById("resultCount");
+    if (resCountEl) resCountEl.textContent = `${filtered.length} layanan tersedia`;
 
     const listEl = document.getElementById("catalogList");
     if (!filtered.length) {
       listEl.innerHTML = `
         <div class="emptyState">
-          <p><strong>Belum ada layanan yang cocok.</strong></p>
-          <p class="muted">Coba kata kunci lain atau tampilkan semua kategori.</p>
-          <button type="button" class="linkBtn" onclick="Harkat.resetCatalogFilters()">Reset pencarian</button>
+          <p class="muted">Belum ada hasil pencarian.</p>
+          <button type="button" class="textBtn" onclick="Harkat.resetCatalogFilters()">Reset filter</button>
         </div>`;
       return;
     }
@@ -320,32 +300,26 @@
       .map((p) => {
         const entry = cart.find((c) => c.id === p.id);
         const qtyVal = entry ? entry.qty : 0;
-        const badgeClass = p.price === 0 ? "itemBadge free" : "itemBadge";
         const actionHtml = qtyVal > 0
           ? `<div class="stepper" aria-label="Jumlah ${esc(p.name)}">
-               <button type="button" onclick="Harkat.changeQty(${p.id}, -1)" aria-label="Kurangi jumlah">−</button>
+               <button type="button" onclick="Harkat.changeQty(${p.id}, -1)" aria-label="Kurangi">−</button>
                <span>${qtyVal}</span>
-               <button type="button" onclick="Harkat.changeQty(${p.id}, 1)" aria-label="Tambah jumlah">+</button>
+               <button type="button" onclick="Harkat.changeQty(${p.id}, 1)" aria-label="Tambah">+</button>
              </div>`
-          : `<button type="button" class="addBtn" onclick="Harkat.addToCart(${p.id})">+ Tambah</button>`;
+          : `<button type="button" class="add" onclick="Harkat.addToCart(${p.id})" aria-label="Tambah ${esc(p.name)}">＋</button>`;
 
         return `
           <article class="item ${qtyVal > 0 ? "inCart" : ""}">
-            <button type="button" class="itemTopBtn" onclick="Harkat.openDetail(${p.id})" aria-label="Lihat detail ${esc(p.name)}">
+            <button type="button" class="itemTopBtn" onclick="Harkat.openDetail(${p.id})">
               <div class="itemIcon" aria-hidden="true">${esc(p.icon)}</div>
               <div class="itemInfo">
                 <span class="itemTag">${esc(p.group)} • ${esc(p.pillar)}</span>
                 <b>${esc(p.name)}</b>
                 <p>${esc(p.desc)}</p>
+                <strong>${p.price ? money(p.price) : "Gratis"}</strong><small class="unit"> / ${esc(p.unit)}</small>
               </div>
             </button>
-            <div class="itemFoot">
-              <div class="priceWrap">
-                <strong>${p.price ? money(p.price) : "Gratis"}</strong>
-                <small>/ ${esc(p.unit)}</small>
-              </div>
-              ${actionHtml}
-            </div>
+            ${actionHtml}
           </article>`;
       })
       .join("");
@@ -416,9 +390,11 @@
     });
 
     const floating = document.getElementById("floatingCart");
-    document.getElementById("floatingCartCount").textContent = `${count} item di keranjang`;
-    document.getElementById("floatingCartTotal").textContent = total ? money(total) : "Gratis";
-    floating.classList.toggle("show", count > 0);
+    if (floating) {
+      document.getElementById("floatingCartCount").textContent = `${count} item di keranjang`;
+      document.getElementById("floatingCartTotal").textContent = total ? money(total) : "Gratis";
+      floating.classList.toggle("show", count > 0);
+    }
 
     const linesEl = document.getElementById("cartLines");
     const clearBtn = document.getElementById("clearCartBtn");
@@ -1021,7 +997,7 @@
 
   function setupScrollSpy() {
     const sections = [
-      { id: "worrySection", nav: "worry" },
+      { id: "catalog", nav: "catalog" },
     ];
     let ticking = false;
     window.addEventListener("scroll", () => {
@@ -1123,6 +1099,7 @@
   }
 
   function triggerWorryAction() {
+    closeSheet("worryModal");
     if (lastWorryLevel === "PERLU TINDAKAN") {
       openSheet("emergencyModal");
     } else if (lastWorryLevel === "PERLU PERHATIAN") {
@@ -1264,8 +1241,6 @@
 
   /* Init */
   if (STATIC_MODE) {
-    const tag = document.querySelector(".daily .tag");
-    if (tag) tag.textContent = "Tersimpan di Browser";
     const disc = document.querySelector("#checkout .disclaimer");
     if (disc) disc.textContent = "Mode demo statis (GitHub Pages): pesanan tersimpan di browser perangkat ini.";
     const adminOpt = document.getElementById("adminRoleOption");
