@@ -34,7 +34,10 @@ class HarkatLansiaTestCase(unittest.TestCase):
         self.assertIn("Ada yang bisa kami bantu?", body)
         self.assertIn("6 pilar layanan", body)
         self.assertIn("worryModal", body)
+        self.assertIn("worryActionBtn", body)
         self.assertIn("roleModal", body)
+        self.assertIn("floatingCart", body)
+        self.assertIn("ordersShortcut", body)
 
     def test_catalog_covers_all_six_pillars(self):
         res = self.client.get("/api/catalog")

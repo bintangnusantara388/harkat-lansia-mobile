@@ -192,10 +192,12 @@
       if (el) el.innerHTML = html;
     };
 
+    setText("roleIcon", role === "Lansia" ? "👤" : cfg.icon);
     setText("roleName", role);
     setText("greeting", cfg.eyebrow);
     setHtml("heroTitle", cfg.title);
     setText("heroSub", cfg.subtitle);
+    setHtml("welcomeArt", `${role === "Lansia" ? "👵🏻" : esc(cfg.icon)}<span>💚</span>`);
 
     document.querySelectorAll(".roleOption").forEach((opt) => {
       opt.classList.toggle("active", opt.dataset.role === role);
@@ -553,6 +555,11 @@
       const statEl = document.getElementById("heroOrderStat");
       if (statEl) {
         statEl.textContent = `${ordersCache.length} riwayat pesanan`;
+      }
+      const badgeEl = document.getElementById("ordersNavCount");
+      if (badgeEl) {
+        badgeEl.textContent = ordersCache.length;
+        badgeEl.hidden = ordersCache.length === 0;
       }
     } catch {
       // ignore offline preview error
@@ -1160,6 +1167,7 @@
       renderLatestWorryBadge(saved);
       notify(`Kondisi dicatat: ${saved.level}`);
       if (saved.level === "PERLU TINDAKAN") {
+        closeSheet("worryModal");
         openSheet("emergencyModal");
       }
     } catch {

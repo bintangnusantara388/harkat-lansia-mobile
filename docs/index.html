@@ -18,16 +18,18 @@
 <body>
   <header class="top">
     <a class="brand" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">
-      <span class="brandmark" aria-hidden="true">♡</span>
+      <span class="brandmark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.8-9.3-9.3A5.4 5.4 0 0 1 12 6.2a5.4 5.4 0 0 1 9.3 5c-1.8 4.5-9.3 9.3-9.3 9.3Z"/></svg>
+      </span>
       <span>
         <b>HARKAT <i>LANSIA</i></b>
         <small>Orang Tua Terawat, Keluarga Tenang</small>
       </span>
     </a>
     <button type="button" class="role" onclick="Harkat.openSheet('roleModal')" aria-label="Pilih peran">
-      <span aria-hidden="true">👤</span>
+      <span id="roleIcon" aria-hidden="true">👤</span>
       <span id="roleName">Lansia</span>
-      <span aria-hidden="true">⌄</span>
+      <span class="chev" aria-hidden="true">⌄</span>
     </button>
   </header>
 
@@ -38,7 +40,7 @@
         <h1 id="heroTitle">Merawat orang tua,<br><em>lebih mudah bersama.</em></h1>
         <p id="heroSub">Semua dukungan untuk lansia dalam satu aplikasi.</p>
       </div>
-      <div class="welcomeArt" aria-hidden="true">👵🏻<span>💚</span></div>
+      <div class="welcomeArt" id="welcomeArt" aria-hidden="true">👵🏻<span>💚</span></div>
     </section>
 
     <div class="location">
@@ -47,7 +49,7 @@
         <small>LAYANAN UNTUK</small>
         <b id="area">Lokasi keluarga</b>
       </div>
-      <button type="button" onclick="Harkat.openSheet('areaModal')">Ubah⌄</button>
+      <button type="button" onclick="Harkat.openSheet('areaModal')">Ubah <span class="chev" aria-hidden="true">⌄</span></button>
     </div>
 
     <section class="section">
@@ -58,12 +60,12 @@
         </div>
       </div>
       <div class="serviceGrid">
-        <button type="button" onclick="Harkat.setFilter('Belanja');Harkat.jump('catalog')">
+        <button type="button" onclick="Harkat.clearPillarFilter();Harkat.setFilter('Belanja');Harkat.jump('catalog')">
           <span class="tile teal" aria-hidden="true">🛍️</span>
           <b>Belanja</b>
           <small>Kebutuhan lansia</small>
         </button>
-        <button type="button" onclick="Harkat.setFilter('Jasa');Harkat.jump('catalog')">
+        <button type="button" onclick="Harkat.clearPillarFilter();Harkat.setFilter('Jasa');Harkat.jump('catalog')">
           <span class="tile orange" aria-hidden="true">🤝</span>
           <b>Pesan jasa</b>
           <small>Care &amp; pendamping</small>
@@ -148,9 +150,14 @@
           <small>MARKETPLACE HARKAT</small>
           <h2>Produk &amp; layanan pilihan</h2>
         </div>
-        <button type="button" class="textBtn" onclick="Harkat.openSheet('cartModal')">
-          🛒 <span id="cartCount" data-cart-count>0</span>
-        </button>
+        <div class="catalogActions">
+          <button type="button" class="ordersShortcut" onclick="Harkat.openOrders()">
+            📋 Pesanan <span id="ordersNavCount" class="inlineCount" hidden>0</span>
+          </button>
+          <button type="button" class="cartBtn" onclick="Harkat.openSheet('cartModal')" aria-label="Buka keranjang">
+            🛒 <span id="cartCount" data-cart-count>0</span>
+          </button>
+        </div>
       </div>
       <div class="search">
         <span aria-hidden="true">⌕</span>
@@ -161,7 +168,9 @@
         <button type="button" class="filter active" data-group="Semua" onclick="Harkat.setFilter('Semua', this)">Semua</button>
         <button type="button" class="filter" data-group="Belanja" onclick="Harkat.setFilter('Belanja', this)">Belanja</button>
         <button type="button" class="filter" data-group="Jasa" onclick="Harkat.setFilter('Jasa', this)">Jasa</button>
+        <button type="button" class="filter" data-group="Gratis" onclick="Harkat.setFilter('Gratis', this)">Gratis</button>
         <span id="activePillarChip"></span>
+        <span class="resultCount" id="resultCount"></span>
       </div>
       <div class="catalog" id="catalogList"></div>
     </section>
@@ -213,11 +222,31 @@
     </section>
   </main>
 
+  <div class="floatingCart" id="floatingCart" role="region" aria-label="Ringkasan keranjang">
+    <div class="floatingCartInfo">
+      <b id="floatingCartCount">0 item di keranjang</b>
+      <small id="floatingCartTotal">Rp0</small>
+    </div>
+    <button type="button" class="floatingCartBtn" onclick="Harkat.openSheet('cartModal')">Keranjang →</button>
+  </div>
+
   <nav class="bottom" aria-label="Navigasi bawah">
-    <button type="button" class="navitem selected" data-nav="home" onclick="window.scrollTo({top:0,behavior:'smooth'})">⌂<small>Beranda</small></button>
-    <button type="button" class="navitem" data-nav="catalog" onclick="Harkat.jump('catalog')">▦<small>Layanan</small></button>
-    <button type="button" class="navitem" data-nav="orders" onclick="Harkat.openOrders()">▤<small>Pesanan</small></button>
-    <button type="button" class="navitem" data-nav="role" onclick="Harkat.openSheet('roleModal')">♙<small>Akun</small></button>
+    <button type="button" class="navitem selected" data-nav="home" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      <small>Beranda</small>
+    </button>
+    <button type="button" class="navitem" data-nav="catalog" onclick="Harkat.jump('catalog')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <small>Layanan</small>
+    </button>
+    <button type="button" class="navitem" data-nav="orders" onclick="Harkat.openOrders()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12l3-2 2 2 2-2 2 2 3-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 11h6M9 15h4"/></svg>
+      <small>Pesanan</small>
+    </button>
+    <button type="button" class="navitem" data-nav="role" onclick="Harkat.openSheet('roleModal')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.8 3.6-6 8-6s8 2.2 8 6"/></svg>
+      <small>Akun</small>
+    </button>
   </nav>
 
   <!-- Cart & Checkout Modal -->
@@ -316,6 +345,7 @@
           <div class="triageItem tindakan" data-level="PERLU TINDAKAN"><span>🚨</span><div><b>PERLU TINDAKAN</b><small>Hubungi nakes / emergency</small></div></div>
         </div>
         <p class="muted" id="worryAdviceText" style="margin-top:8px"></p>
+        <button type="button" id="worryActionBtn" class="worryActionBtn" hidden onclick="Harkat.triggerWorryAction()"></button>
         <button type="submit" class="cta">Simpan laporan kondisi</button>
       </form>
       <div class="worryLastSaved" id="worryLastSaved"></div>
